@@ -298,14 +298,14 @@
  <span class="text-[9px] text-slate-400">▾</span>
  </button>
  <div id="lang-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-36 bg-card border border-borderdim rounded-2xl shadow-xl py-1.5 z-50 animate-fade-in">
- <button onclick="selectLangFromMenu('cn')" id="lang-opt-cn" class="w-full px-3 py-1.5 text-left text-xs font-semibold flex items-center justify-between hover:bg-cardhover transition">
- <span>🇨🇳 中文</span><span class="text-[10px] font-mono text-gold">CN</span>
- </button>
  <button onclick="selectLangFromMenu('it')" id="lang-opt-it" class="w-full px-3 py-1.5 text-left text-xs font-semibold flex items-center justify-between hover:bg-cardhover transition">
- <span>🇮🇹 Italiano</span><span class="text-[10px] font-mono text-slate-400">IT</span>
+ <span>🇮🇹 Italiano</span><span class="text-[10px] font-mono text-gold">IT</span>
  </button>
  <button onclick="selectLangFromMenu('en')" id="lang-opt-en" class="w-full px-3 py-1.5 text-left text-xs font-semibold flex items-center justify-between hover:bg-cardhover transition">
  <span>🇬🇧 English</span><span class="text-[10px] font-mono text-slate-400">EN</span>
+ </button>
+ <button onclick="selectLangFromMenu('cn')" id="lang-opt-cn" class="w-full px-3 py-1.5 text-left text-xs font-semibold flex items-center justify-between hover:bg-cardhover transition">
+ <span>🇨🇳 中文</span><span class="text-[10px] font-mono text-slate-400">ZH</span>
  </button>
  <div class="my-1 border-t border-borderdim/70"></div>
  <button onclick="handleLockedLangClick('Français')" class="w-full px-3 py-1.5 text-left text-xs font-medium text-slate-500 hover:bg-cardhover/50 flex items-center justify-between transition opacity-75">
@@ -327,25 +327,30 @@
 
  <!-- Second Row: Borderless Minimalist Telemetry Bar -->
  <div class="mt-2 pt-2 border-t border-borderdim/40 flex items-center justify-between gap-2 text-[11px] font-mono">
- <div class="flex items-center gap-3.5 min-w-0">
+ <div class="flex items-center gap-3 min-w-0">
  <span class="flex items-center gap-1.5 text-slate-200 font-semibold shrink-0">
  <span class="w-1.5 h-1.5 rounded-full bg-emeraldai"></span>
  <span id="pill-coach-xp">Lv.4 · 1,250 XP</span>
  </span>
- <span class="flex items-center gap-1 text-gold font-bold shrink-0">
+ <span title="Crediti Accademia (✦) — Closed-Loop Pedagogical Metrics" class="flex items-center gap-1 text-gold font-bold shrink-0">
  <span class="text-[11px] leading-none">✦</span>
  <span id="pill-coins">320</span>
  </span>
- <button onclick="switchMainTab('league')" class="flex items-center gap-1 text-emeraldai font-bold shrink-0 hover:opacity-80 transition">
+ <button onclick="switchMainTab('league')" title="Crediti Sim Giornalieri (◈)" class="flex items-center gap-1 text-emeraldai font-bold shrink-0 hover:opacity-80 transition">
  <span class="text-[11px] leading-none">◈</span>
  <span id="pill-stamina">∞</span>
  </button>
  </div>
 
- <!-- Subtle Membership Status Trigger -->
- <button id="pill-vip-status" onclick="switchMainTab('club')" class="px-2 py-0.5 rounded-md bg-cyanai/20 text-cyanai font-mono text-[10.5px] font-bold shrink-0 transition active:scale-95">
- 职业教练 ★
+ <!-- ASD Youth Isolation Badge + Membership Status Trigger -->
+ <div class="flex items-center gap-1.5 shrink-0">
+ <button id="pill-asd-status" onclick="switchMainTab('club')" class="hidden px-1.5 py-0.5 rounded-md bg-emeraldai/20 border border-emeraldai/40 text-emeraldai font-mono text-[9.5px] font-bold shrink-0 transition active:scale-95">
+ 🛡️ ASD
  </button>
+ <button id="pill-vip-status" onclick="switchMainTab('club')" class="px-2 py-0.5 rounded-md bg-cyanai/20 text-cyanai font-mono text-[10.5px] font-bold shrink-0 transition active:scale-95">
+ Pro ★
+ </button>
+ </div>
  </div>
  </header>
 
@@ -363,10 +368,10 @@
  <div class="px-4 pt-3 pb-1 space-y-2.5">
  <div class="grid grid-cols-2 gap-1 bg-card border border-borderdim/70 p-1 rounded-xl">
  <button id="mode-btn-historical" onclick="switchSimMode('historical')" class="py-2 px-2 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition bg-gold text-onaccent shadow-sm">
- <span id="mode-label-historical">经典对决</span>
+ <span id="mode-label-historical">Sfide Classiche</span>
  </button>
  <button id="mode-btn-random" onclick="switchSimMode('random')" class="py-2 px-2 rounded-lg font-semibold text-xs flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-white">
- <span id="mode-label-random">顶级赛事</span>
+ <span id="mode-label-random">Grandi Tornei</span>
  </button>
  </div>
 
@@ -377,12 +382,12 @@
  </div>
  <div class="flex items-center justify-between gap-3 px-1">
  <div class="min-w-0">
- <div id="random-league-name" class="text-[13px] font-bold text-white truncate">经典亚平宁</div>
- <div id="random-league-sub" class="text-[11px] text-slate-400 leading-snug mt-0.5">意式战术博弈圣殿，以链式防线与低位空间控制闻名。</div>
+ <div id="random-league-name" class="text-[13px] font-bold text-white truncate">Classico Serie A</div>
+ <div id="random-league-sub" class="text-[11px] text-slate-400 leading-snug mt-0.5">Il tempio della tattica italiana, celebre per organizzazione difensiva e controllo degli spazi.</div>
  </div>
  <button onclick="rerollRandomFixtures()" class="px-3 py-1.5 rounded-xl bg-cyanai/12 hover:bg-cyanai/20 text-cyanai font-bold text-xs flex items-center gap-1 shrink-0 transition active:scale-95">
  <span>↻</span>
- <span id="btn-reroll-text">换一批</span>
+ <span id="btn-reroll-text">Nuove</span>
  </button>
  </div>
  </div>
@@ -407,12 +412,12 @@
  <div class="min-w-0">
  <h2 id="creator-club-display" class="text-sm font-bold text-white truncate">Turin Mole Utd</h2>
  <div id="creator-club-meta" class="text-[11.5px] text-emeraldai mt-0.5 truncate">
- 4-3-3 重金属反抢
+ 4-3-3 · Gegenpressing
  </div>
  </div>
  </div>
  <button onclick="toggleCreatorEditor()" id="btn-toggle-creator" class="px-3 py-1.5 rounded-xl bg-appbg/80 hover:bg-cardhover text-xs font-semibold text-slate-200 shrink-0 transition">
- 定制队伍
+ Personalizza
  </button>
  </div>
 
@@ -420,11 +425,11 @@
  <div id="creator-editor-panel" class="hidden pt-2.5 border-t border-borderdim space-y-2.5 animate-fade-in">
  <div class="grid grid-cols-3 gap-2">
  <div class="col-span-2">
- <label id="lbl-club-name" class="block text-[10px] font-mono text-slate-400 mb-1">Club Name</label>
+ <label id="lbl-club-name" class="block text-[10px] font-mono text-slate-400 mb-1">Nome del Club</label>
  <input id="input-club-name" type="text" maxlength="22" value="Turin Mole Utd" oninput="updateCustomClubFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl bg-appbg border border-borderdim text-xs font-bold text-white focus:outline-none focus:border-gold" />
  </div>
  <div>
- <label id="lbl-club-code" class="block text-[10px] font-mono text-slate-400 mb-1">3-Letter Code</label>
+ <label id="lbl-club-code" class="block text-[10px] font-mono text-slate-400 mb-1">Sigla (3 Lettere)</label>
  <input id="input-club-code" type="text" maxlength="3" value="TMU" oninput="updateCustomClubFromInputs()" class="w-full px-2.5 py-1.5 rounded-xl bg-appbg border border-borderdim text-xs font-mono font-extrabold uppercase text-gold focus:outline-none focus:border-gold" />
  </div>
  </div>
@@ -432,13 +437,13 @@
  <!-- Primary & Secondary Jersey Color Swatches -->
  <div class="grid grid-cols-2 gap-2">
  <div>
- <label id="lbl-primary-color" class="block text-[10px] font-mono text-slate-400 mb-1">Primary Jersey Color</label>
+ <label id="lbl-primary-color" class="block text-[10px] font-mono text-slate-400 mb-1">Colore Maglia Primario</label>
  <div id="swatches-primary" class="flex items-center gap-1.5 flex-wrap">
  <!-- Populated via JS -->
  </div>
  </div>
  <div>
- <label id="lbl-secondary-color" class="block text-[10px] font-mono text-slate-400 mb-1">Secondary Trim Color</label>
+ <label id="lbl-secondary-color" class="block text-[10px] font-mono text-slate-400 mb-1">Colore Secondario</label>
  <div id="swatches-secondary" class="flex items-center gap-1.5 flex-wrap">
  <!-- Populated via JS -->
  </div>
@@ -447,7 +452,7 @@
 
  <!-- Geometric Emblem Shape Selector -->
  <div>
- <label id="lbl-emblem-shape" class="block text-[10px] font-mono text-slate-400 mb-1">Geometric Emblem Shape</label>
+ <label id="lbl-emblem-shape" class="block text-[10px] font-mono text-slate-400 mb-1">Geometria Stemma</label>
  <div id="emblem-shape-selector" class="grid grid-cols-4 gap-1.5">
  <!-- Populated via JS -->
  </div>
@@ -455,7 +460,7 @@
 
  <!-- Tactical Philosophy Selector -->
  <div>
- <label id="lbl-club-style" class="block text-[10px] font-mono text-slate-400 mb-1">Club Tactical Philosophy</label>
+ <label id="lbl-club-style" class="block text-[10px] font-mono text-slate-400 mb-1">Filosofia Tattica del Club</label>
  <div id="club-style-selector" class="grid grid-cols-2 gap-1.5">
  <!-- Populated via JS -->
  </div>
@@ -468,14 +473,14 @@
  <div class="flex items-center justify-between gap-2">
  <div class="min-w-0">
  <div id="league-div-badge" class="text-[11px] font-semibold text-gold truncate">
- 第3级别：草根新锐联赛
+ Divisione 3: Cadetti Piemonte
  </div>
  <h3 id="next-fixture-heading" class="text-sm font-bold text-white mt-0.5">
- 第 1 轮
+ Giornata 1
  </h3>
  </div>
  <div class="text-right shrink-0">
- <div class="text-[10.5px] text-slate-400" id="lbl-stamina-box">每日推演额度</div>
+ <div class="text-[10.5px] text-slate-400" id="lbl-stamina-box">Crediti Sim</div>
  <div id="league-stamina-display" class="font-mono text-xs font-bold text-emeraldai">◈ 3 / 3</div>
  </div>
  </div>
@@ -485,18 +490,21 @@
  </div>
 
  <button id="btn-play-league-match" onclick="startVirtualLeagueMatch()" class="w-full py-2.5 rounded-xl btn-primary-gradient font-bold text-xs shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
- <span id="btn-play-league-text">启动本轮推演 (-1 额度)</span>
+ <span id="btn-play-league-text">Gioca Partita (-1 ◈)</span>
  </button>
 
- <!-- Minimal Stamina Refill Row -->
+ <!-- Minimal Daily Sim Credits Refill Row -->
  <div class="pt-2.5 border-t border-borderdim/50 flex items-center justify-between gap-2">
- <span id="lbl-refill-stamina" class="text-[11px] text-slate-400">获取推演额度</span>
+ <span id="lbl-refill-stamina" class="text-[11px] text-slate-400">Ricarica Crediti Sim</span>
  <div class="flex items-center gap-2">
+ <span id="asd-league-isolation-note" class="hidden px-2 py-1 rounded-lg bg-emeraldai/15 border border-emeraldai/35 text-emeraldai font-mono text-[10px] font-bold">
+ 🛡️ ASD Zero Spot
+ </span>
  <button id="btn-refill-ad" onclick="refillStaminaViaAd()" class="px-2.5 py-1 rounded-lg bg-cyanai/12 hover:bg-cyanai/20 text-cyanai font-mono text-[11px] font-semibold transition active:scale-95">
- ▶ 赞助短片 (+2 ◈)
+ 🎬 Clip 18+ (+2 ◈)
  </button>
  <button id="btn-refill-coins" onclick="refillStaminaViaCoins()" class="px-2.5 py-1 rounded-lg bg-golddim hover:bg-gold/20 text-gold font-mono text-[11px] font-semibold transition active:scale-95">
- 40 ✦ 兑换补满
+ 40 ✦ (Piena)
  </button>
  </div>
  </div>
@@ -507,12 +515,12 @@
  <div class="flex items-center justify-between gap-2 mb-3">
  <div>
  <h3 id="standings-heading" class="text-sm font-bold text-white">
- 联赛积分榜
+ Classifica Divisione
  </h3>
- <p id="standings-sub" class="text-[11px] text-slate-400 mt-0.5">前 2 名晋级 (+120 ✦)</p>
+ <p id="standings-sub" class="text-[11px] text-slate-400 mt-0.5">Prime 2 promosse (+120 ✦)</p>
  </div>
  <button id="btn-promote-division" onclick="promoteToNextDivision()" class="hidden px-3 py-1 rounded-lg bg-emeraldai text-onaccent font-mono text-[11px] font-extrabold animate-bounce">
- 立即晋级 ↑
+ Promozione ↑
  </button>
  </div>
 
@@ -521,13 +529,13 @@
  <thead>
  <tr class="border-b border-borderdim/60 text-slate-400">
  <th class="py-2 pr-1 sticky left-0 z-10 bg-card w-5">#</th>
- <th id="th-club" class="py-2 pr-2 sticky left-5 z-10 bg-card">球队</th>
- <th id="th-p" class="py-2 text-center">赛</th>
- <th id="th-w" class="py-2 text-center">胜</th>
- <th id="th-d" class="py-2 text-center">平</th>
- <th id="th-l" class="py-2 text-center">负</th>
- <th id="th-gd" class="py-2 text-center">净</th>
- <th id="th-pts" class="py-2 text-right text-gold">分</th>
+ <th id="th-club" class="py-2 pr-2 sticky left-5 z-10 bg-card">Club</th>
+ <th id="th-p" class="py-2 text-center">G</th>
+ <th id="th-w" class="py-2 text-center">V</th>
+ <th id="th-d" class="py-2 text-center">N</th>
+ <th id="th-l" class="py-2 text-center">P</th>
+ <th id="th-gd" class="py-2 text-center">DR</th>
+ <th id="th-pts" class="py-2 text-right text-gold">PT</th>
  </tr>
  </thead>
  <tbody id="league-standings-tbody" class="divide-y divide-borderdim/40">
@@ -551,11 +559,11 @@
  <div class="space-y-2.5">
  <div class="flex items-start justify-between gap-2 px-0.5">
  <div class="min-w-0">
- <h2 id="coach-studio-title" class="text-base font-bold text-white">教练工作台</h2>
- <p id="coach-studio-sub" class="text-[11.5px] text-slate-400 mt-0.5">自定义双方参数，一键进行双泊松与蒙特卡洛推演</p>
+ <h2 id="coach-studio-title" class="text-base font-bold text-white">Studio Allenatore</h2>
+ <p id="coach-studio-sub" class="text-[11.5px] text-slate-400 mt-0.5">Dati personalizzati, Monte Carlo 1.000× e campo 2D.</p>
  </div>
- <button id="coach-quota-pill" onclick="switchMainTab('club')" class="px-2.5 py-1 rounded-lg bg-card border border-gold/40 font-mono text-[10.5px] font-bold text-gold shrink-0 transition active:scale-95">
- 今日 1/1
+ <button id="coach-quota-pill" onclick="switchMainTab('club')" class="px-2.5 py-1 rounded-lg bg-cyanai/15 font-mono text-[10.5px] font-bold text-cyanai shrink-0 transition active:scale-95">
+ ∞ Illimitato
  </button>
  </div>
  <div id="coach-presets-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -572,13 +580,13 @@
  <div class="bg-card border border-borderdim/70 rounded-2xl p-4 space-y-3.5">
  <div class="grid grid-cols-3 gap-1 bg-appbg/80 p-1 rounded-xl">
  <button id="coach-subtab-my" onclick="switchCoachSubTab('my')" class="py-1.5 px-1 rounded-lg font-bold text-xs transition bg-emeraldai text-onaccent shadow-sm">
- 我方
+ Mia Squadra
  </button>
  <button id="coach-subtab-opp" onclick="switchCoachSubTab('opp')" class="py-1.5 px-1 rounded-lg font-semibold text-xs transition text-slate-400 hover:text-white">
- 对手
+ Avversario
  </button>
  <button id="coach-subtab-ctx" onclick="switchCoachSubTab('ctx')" class="py-1.5 px-1 rounded-lg font-semibold text-xs transition text-slate-400 hover:text-white">
- 参数
+ Parametri
  </button>
  </div>
 
@@ -591,17 +599,17 @@
  <div class="space-y-2.5">
  <button onclick="launchCoachSimulation()" class="w-full py-3 px-4 rounded-xl btn-primary-gradient font-bold text-xs shadow-md transition active:scale-95 flex items-center justify-center gap-1.5">
  <span>🚀</span>
- <span id="btn-coach-launch-sim">启动 2D 战术推演</span>
+ <span id="btn-coach-launch-sim">Avvia Simulazione 2D</span>
  </button>
 
  <div class="grid grid-cols-2 gap-2.5">
  <button onclick="runCoachMonteCarlo()" class="py-2.5 px-3 rounded-xl bg-cyanai/15 hover:bg-cyanai/25 text-cyanai font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
  <span>📊</span>
- <span id="btn-coach-mc">蒙特卡洛 1,000×</span>
+ <span id="btn-coach-mc">Monte Carlo 1.000×</span>
  </button>
  <button onclick="openCoachTacticalBriefModal()" class="py-2.5 px-3 rounded-xl bg-card hover:bg-cardhover border border-borderdim/70 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
  <span>📋</span>
- <span id="btn-coach-brief">战术简报</span>
+ <span id="btn-coach-brief">Report Gara</span>
  </button>
  </div>
  </div>
@@ -614,9 +622,9 @@
  <!-- 6. Saved Opponent Profiles -->
  <div class="bg-card border border-borderdim/70 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between gap-2">
- <h3 id="coach-profiles-heading" class="text-sm font-bold text-white">对手档案库</h3>
+ <h3 id="coach-profiles-heading" class="text-sm font-bold text-white">Avversari Salvati</h3>
  <button onclick="saveCurrentCoachProfile()" id="btn-coach-save-profile" class="px-2.5 py-1 rounded-lg bg-emeraldai/15 hover:bg-emeraldai/25 text-emeraldai text-[11px] font-bold shrink-0 transition active:scale-95">
- + 保存当前
+ + Salva
  </button>
  </div>
  <div id="coach-saved-profiles-list" class="space-y-2">
@@ -627,17 +635,16 @@
  </section>
 
  <!-- ================================================================= -->
- <!-- TAB 4: ACADEMY (知识学院 — Check-in, 5 Micro-Lessons, Leaderboard) -->
-
+ <!-- TAB 4: ACADEMY (Accademia — Check-in, 5 Micro-Lessons, Leaderboard) -->
  <!-- ================================================================= -->
  <section id="view-academy" class="hidden px-4 pt-4 pb-6 space-y-4">
  
  <!-- 1. Clean 7-Day Check-In Card -->
  <div class="bg-card border border-borderdim/70 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between gap-2">
- <h2 id="academy-checkin-title" class="text-sm font-bold text-white">7 日学习打卡</h2>
+ <h2 id="academy-checkin-title" class="text-sm font-bold text-white">Check-In 7 Giorni</h2>
  <span id="checkin-streak-pill" class="px-2 py-0.5 rounded-full bg-emeraldai/15 font-mono text-[11px] font-bold text-emeraldai">
- 3 天连胜
+ 3 Giorni
  </span>
  </div>
 
@@ -646,7 +653,7 @@
  </div>
 
  <button id="btn-daily-checkin" onclick="claimDailyCheckIn()" class="w-full py-2.5 rounded-xl btn-primary-gradient font-bold text-xs shadow-sm transition active:scale-95">
- 今日打卡
+ Check-In Oggi
  </button>
  </div>
 
@@ -654,7 +661,7 @@
  <div class="space-y-2.5">
  <div class="flex items-center justify-between px-0.5">
  <h3 id="academy-modules-heading" class="text-xs font-bold text-slate-300">
- 战术与定量微课
+ Programma Tattico
  </h3>
  <span id="academy-mastered-count" class="font-mono text-[11px] font-bold text-emeraldai">0 / 5</span>
  </div>
@@ -666,7 +673,7 @@
  <!-- 3. Academy Leaderboard -->
  <div class="bg-card border border-borderdim/70 rounded-2xl p-4 space-y-3">
  <div class="flex items-center justify-between">
- <h3 id="leaderboard-heading" class="text-sm font-bold text-white">战术家排行榜</h3>
+ <h3 id="leaderboard-heading" class="text-sm font-bold text-white">Classifica</h3>
  <span class="text-base">🏆</span>
  </div>
  <div id="leaderboard-list" class="space-y-2">
@@ -676,7 +683,7 @@
  </section>
 
  <!-- ================================================================= -->
- <!-- TAB 5: ME (Profile, VIP Subscription & Pitch Skins) -->
+ <!-- TAB 5: PROFILE (ASD Isolation, SaaS Plans & 2D Pitch Views) -->
  <!-- ================================================================= -->
  <section id="view-club-diy" class="hidden px-4 pt-4 pb-6 space-y-4">
 
@@ -689,22 +696,38 @@
  <h2 id="me-profile-name" class="text-sm font-bold text-white truncate">Turin Mole Utd</h2>
  <span id="me-profile-lv" class="px-1.5 py-0.5 rounded bg-emeraldai/15 text-emeraldai font-mono text-[10px] font-bold shrink-0">Lv.4</span>
  </div>
- <div id="me-profile-stats" class="text-[11px] text-slate-400 mt-0.5 truncate">学院 0/5 · 球探档案 2</div>
+ <div id="me-profile-stats" class="text-[11px] text-slate-400 mt-0.5 truncate">Accademia 0/5 · Profili 2</div>
  </div>
  </div>
  <button onclick="switchMainTab('coach')" id="btn-me-to-coach" class="px-3 py-1.5 rounded-xl bg-cyanai/12 hover:bg-cyanai/20 text-cyanai text-xs font-semibold shrink-0 transition active:scale-95">
- 教练 →
+ Allenatore →
  </button>
+ </div>
+
+ <!-- 0B. B2B Youth Academy (ASD) & Minor 100% Zero-Sponsor-Clip Isolation Control -->
+ <div id="card-asd-isolation" class="bg-card border border-emeraldai/35 rounded-2xl p-4 space-y-2 transition">
+ <div class="flex items-center justify-between gap-3">
+ <div class="min-w-0">
+ <div class="flex items-center gap-1.5 flex-wrap">
+ <h3 id="asd-card-title" class="text-xs sm:text-sm font-bold text-white">Modalità ASD / Settore Giovanile</h3>
+ <span id="asd-active-pill" class="hidden px-1.5 py-0.5 rounded bg-emeraldai/20 text-emeraldai font-mono text-[9px] font-extrabold">100% ZERO SPOT</span>
+ </div>
+ <p id="asd-card-desc" class="text-[11px] text-slate-400 leading-snug mt-1">Isolamento fisico 100% privo di spot per Scuole Calcio (ASD) e account minori; solo Crediti Accademia (✦) a circuito chiuso.</p>
+ </div>
+ <button id="btn-toggle-asd" onclick="toggleYouthAcademyMode()" class="px-3 py-1.5 rounded-xl font-bold text-xs border transition active:scale-95 shrink-0 bg-appbg border-emeraldai text-emeraldai">
+ Attiva
+ </button>
+ </div>
  </div>
 
  <!-- 1. Clean Two-Tier Membership Plans (Zero Duplicate Badges) -->
  <div class="space-y-3">
  <div class="flex items-center justify-between px-0.5">
  <h3 id="subs-section-heading" class="text-xs font-bold text-slate-300">
- 会员方案
+ Abbonamenti
  </h3>
  <button id="btn-switch-free" onclick="selectSubscriptionTier('free')" class="hidden px-2 py-0.5 rounded-lg bg-card text-[11px] font-semibold text-slate-400 hover:text-white transition">
- 切回免费版
+ Torna a Base
  </button>
  </div>
 
@@ -713,19 +736,19 @@
  <div class="flex items-center justify-between gap-2">
  <div class="min-w-0">
  <div class="flex items-center gap-2">
- <h3 id="elite-title" class="text-sm font-bold text-white">精英球员</h3>
- <span id="elite-active-tag" class="hidden px-1.5 py-0.5 rounded bg-emeraldai/20 text-emeraldai font-mono text-[9.5px] font-bold">生效中</span>
+ <h3 id="elite-title" class="text-sm font-bold text-white">Giocatore Elite</h3>
+ <span id="elite-active-tag" class="hidden px-1.5 py-0.5 rounded bg-emeraldai/20 text-emeraldai font-mono text-[9.5px] font-bold">ATTIVO</span>
  </div>
- <div id="elite-price" class="font-mono text-xs font-bold text-gold mt-0.5">€3.99 / 月 <span class="text-[10.5px] font-normal text-slate-400">· 年付 €29.99</span></div>
+ <div id="elite-price" class="font-mono text-xs font-bold text-gold mt-0.5">€3,99 / mese <span class="text-[10.5px] font-normal text-slate-400">· €29,99/anno</span></div>
  </div>
  <button id="btn-plan-elite" onclick="selectSubscriptionTier('elite')" class="px-3.5 py-1.5 rounded-xl font-bold text-xs border transition active:scale-95 shrink-0 bg-appbg border-gold text-gold">
- 开通
+ Attiva
  </button>
  </div>
  <div class="mt-3 pt-2.5 border-t border-borderdim/50 space-y-1.5 text-[11.5px] text-slate-300">
- <div class="flex items-center gap-2"><span class="text-emeraldai font-bold">✓</span><span id="elite-perk-1">全站免赞助短片，赛后 +40 ✦ 学院积分</span></div>
- <div class="flex items-center gap-2"><span class="text-emeraldai font-bold">✓</span><span id="elite-perk-2">无限推演额度 + 学院打卡双倍 (+80 ✦)</span></div>
- <div class="flex items-center gap-2"><span class="text-slate-500">•</span><span id="elite-perk-3" class="text-slate-400">教练页每日限用 1 次</span></div>
+ <div class="flex items-center gap-2"><span class="text-emeraldai font-bold">✓</span><span id="elite-perk-1">Zero clip sponsor (+40 ✦ post-partita immediati)</span></div>
+ <div class="flex items-center gap-2"><span class="text-emeraldai font-bold">✓</span><span id="elite-perk-2">Crediti Sim ∞ (◈) + Check-In 2× (+80 ✦ & 2× XP)</span></div>
+ <div class="flex items-center gap-2"><span class="text-slate-500">•</span><span id="elite-perk-3" class="text-slate-400">Studio Allenatore: 1 sessione al giorno</span></div>
  </div>
  </div>
 
@@ -734,19 +757,19 @@
  <div class="flex items-center justify-between gap-2">
  <div class="min-w-0">
  <div class="flex items-center gap-2">
- <h3 id="pro-title" class="text-sm font-bold text-white">职业教练</h3>
- <span id="pro-active-tag" class="hidden px-1.5 py-0.5 rounded bg-emeraldai/20 text-emeraldai font-mono text-[9.5px] font-bold">生效中</span>
+ <h3 id="pro-title" class="text-sm font-bold text-white">Allenatore Pro</h3>
+ <span id="pro-active-tag" class="hidden px-1.5 py-0.5 rounded bg-emeraldai/20 text-emeraldai font-mono text-[9.5px] font-bold">ATTIVO</span>
  </div>
- <div id="pro-price" class="font-mono text-xs font-bold text-cyanai mt-0.5">€9.99 / 月 <span class="text-[10.5px] font-normal text-slate-400">· 年付 €79.99</span></div>
+ <div id="pro-price" class="font-mono text-xs font-bold text-cyanai mt-0.5">€9,99 / mese <span class="text-[10.5px] font-normal text-slate-400">· €79,99/anno</span></div>
  </div>
  <button id="btn-plan-pro" onclick="selectSubscriptionTier('pro')" class="px-3.5 py-1.5 rounded-xl font-bold text-xs border transition active:scale-95 shrink-0 bg-cyanai/15 border-cyanai text-cyanai">
- 开通
+ Attiva
  </button>
  </div>
  <div class="mt-3 pt-2.5 border-t border-borderdim/50 space-y-1.5 text-[11.5px] text-slate-300">
- <div class="flex items-center gap-2"><span class="text-cyanai font-bold">✓</span><span id="pro-perk-1">包含「精英球员」全部权益</span></div>
- <div class="flex items-center gap-2"><span class="text-cyanai font-bold">✓</span><span id="pro-perk-2">无限使用教练页（2D 推演与蒙特卡洛）</span></div>
- <div class="flex items-center gap-2"><span class="text-cyanai font-bold">✓</span><span id="pro-perk-3">无限对手档案与战前简报导出</span></div>
+ <div class="flex items-center gap-2"><span class="text-cyanai font-bold">✓</span><span id="pro-perk-1">Tutti i vantaggi Giocatore Elite inclusi</span></div>
+ <div class="flex items-center gap-2"><span class="text-cyanai font-bold">✓</span><span id="pro-perk-2">Studio Allenatore illimitato (Sim 2D & Monte Carlo 4.000×)</span></div>
+ <div class="flex items-center gap-2"><span class="text-cyanai font-bold">✓</span><span id="pro-perk-3">Profili scouting e report tattici senza limiti</span></div>
  </div>
  </div>
  </div>
@@ -754,7 +777,7 @@
  <!-- 2. 2D Pitch Skins -->
  <div class="space-y-2.5">
  <h3 id="diy-skins-heading" class="text-xs font-bold text-slate-300 px-0.5">
- 2D 战术球场视图
+ Temi Campo 2D
  </h3>
  <div id="diy-skins-grid" class="grid grid-cols-2 gap-3">
  <!-- Populated via JS -->
@@ -764,7 +787,7 @@
  <!-- 3. Tactical Marker Frames -->
  <div class="space-y-2.5">
  <h3 id="diy-frames-heading" class="text-xs font-bold text-slate-300 px-0.5">
- 棋子遥测光环
+ Cornici Telemetria Giocatori
  </h3>
  <div id="diy-frames-list" class="space-y-2.5">
  <!-- Populated via JS -->
@@ -774,7 +797,7 @@
  <!-- 4. App UI Themes (Calcio Default + 3 League-Inspired Unlockable Themes) -->
  <div class="space-y-2.5">
  <h3 id="diy-themes-heading" class="text-xs font-bold text-slate-300 px-0.5">
- 界面视觉主题
+ Temi Interfaccia Lega
  </h3>
  <div id="diy-themes-grid" class="grid grid-cols-2 gap-3">
  <!-- Populated via JS -->
@@ -784,7 +807,7 @@
  <!-- 5. Reset Demo Footer -->
  <div class="pt-3 pb-1 text-center border-t border-borderdim/40">
  <button id="btn-reset-demo" onclick="resetDemoState()" class="px-3 py-1.5 rounded-xl text-[11px] font-mono text-slate-500 hover:text-coralai hover:bg-coralai/10 transition active:scale-95">
- ↺ 重置演示数据
+ ↺ Ripristina Dati Demo
  </button>
  </div>
 
@@ -793,7 +816,7 @@
  </div>
 
  <!-- =================================================================== -->
- <!-- STICKY BOTTOM NAVIGATION BAR (5 Main Tabs incl. Coach & ME) -->
+ <!-- STICKY BOTTOM NAVIGATION BAR (5 Main Tabs incl. Coach & Profile) -->
  <!-- =================================================================== -->
  <nav class="relative z-30 bg-card/95 backdrop-blur-xl border-t border-borderdim/70 px-2 pt-1.5 safe-bottom-nav shrink-0">
  <div class="grid grid-cols-5 gap-1">
@@ -803,7 +826,7 @@
  <line x1="12" y1="4" x2="12" y2="20" />
  <circle cx="12" cy="12" r="2.8" />
  </svg>
- <span id="nav-label-sim" class="text-[10px] font-bold truncate max-w-full">对阵</span>
+ <span id="nav-label-sim" class="text-[10px] font-bold truncate max-w-full">Partite</span>
  </button>
 
  <button onclick="switchMainTab('league')" id="nav-tab-league" class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition text-slate-500 hover:text-slate-200 relative">
@@ -815,7 +838,7 @@
  <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
  <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
  </svg>
- <span id="nav-label-league" class="text-[10px] font-medium truncate max-w-full">联赛</span>
+ <span id="nav-label-league" class="text-[10px] font-medium truncate max-w-full">Lega</span>
  </button>
 
  <button onclick="switchMainTab('coach')" id="nav-tab-coach" class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition text-slate-500 hover:text-slate-200 relative">
@@ -825,7 +848,7 @@
  <line x1="8.5" y1="11" x2="15.5" y2="11" />
  <line x1="8.5" y1="15" x2="13" y2="15" />
  </svg>
- <span id="nav-label-coach" class="text-[10px] font-medium truncate max-w-full">教练</span>
+ <span id="nav-label-coach" class="text-[10px] font-medium truncate max-w-full">Allenatore</span>
  </button>
 
  <button onclick="switchMainTab('academy')" id="nav-tab-academy" class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition text-slate-500 hover:text-slate-200 relative">
@@ -834,7 +857,7 @@
  <path d="M22 10L12 5 2 10l10 5 10-5z" />
  <path d="M6 12v5c3 3 9 3 12 0v-5" />
  </svg>
- <span id="nav-label-academy" class="text-[10px] font-medium truncate max-w-full">学院</span>
+ <span id="nav-label-academy" class="text-[10px] font-medium truncate max-w-full">Accademia</span>
  </button>
 
  <button onclick="switchMainTab('club')" id="nav-tab-club" class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 transition text-slate-500 hover:text-slate-200 relative">
@@ -842,7 +865,7 @@
  <circle cx="12" cy="8" r="4" />
  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
  </svg>
- <span id="nav-label-club" class="text-[10px] font-medium truncate max-w-full">我的</span>
+ <span id="nav-label-club" class="text-[10px] font-medium truncate max-w-full">Profilo</span>
  </button>
  </div>
  </nav>
@@ -942,9 +965,9 @@
  <div class="bg-card border-b border-borderdim/70 px-3.5 safe-top md:pt-2 pb-2 shrink-0 space-y-2">
  <div class="flex items-center justify-between gap-2">
  <div class="flex items-center gap-1.5 min-w-0 text-[11px]">
- <span id="sim-league-tag" class="font-semibold text-cyanai truncate">经典亚平宁</span>
+ <span id="sim-league-tag" class="font-semibold text-cyanai truncate">Classico Serie A</span>
  <span class="text-slate-600">·</span>
- <span id="sim-mode-pill" class="text-slate-400 truncate">经典对决</span>
+ <span id="sim-mode-pill" class="text-slate-400 truncate">Sfide Classiche</span>
  </div>
  <div class="flex items-center gap-1 shrink-0">
  <button id="sim-xt-btn" onclick="toggleXtHeatmap()" title="Toggle 12×8 Spatial Markov xT Heatmap" class="px-2 py-1 rounded-lg bg-emeraldai/20 border border-emeraldai/50 font-mono text-[10.5px] font-bold text-emeraldai transition">
@@ -971,8 +994,8 @@
  <div id="sim-home-crest" class="w-7 h-7 shrink-0"></div>
  <div class="min-w-0">
  <div class="flex items-center gap-1">
- <span id="sim-home-code" class="font-bold text-xs text-white truncate">都灵斑马</span>
- <span id="sim-home-you-tag" class="hidden px-1 py-0.2 rounded bg-gold text-onaccent font-mono text-[8px] font-extrabold shrink-0">我方</span>
+ <span id="sim-home-code" class="font-bold text-xs text-white truncate">Ambrosiana</span>
+ <span id="sim-home-you-tag" class="hidden px-1 py-0.2 rounded bg-gold text-onaccent font-mono text-[8px] font-extrabold shrink-0">TU</span>
  </div>
  <div id="sim-home-formation" class="text-[10px] font-mono text-slate-400 truncate">3-5-2</div>
  </div>
@@ -993,10 +1016,10 @@
  <div id="sim-box-away" class="flex items-center justify-end gap-2 flex-1 min-w-0 text-right px-1.5 py-1 rounded-xl">
  <div class="min-w-0">
  <div class="flex items-center justify-end gap-1">
- <span id="sim-away-you-tag" class="hidden px-1 py-0.2 rounded bg-gold text-onaccent font-mono text-[8px] font-extrabold shrink-0">我方</span>
- <span id="sim-away-code" class="font-bold text-xs text-white truncate">卡斯蒂利亚白衣</span>
+ <span id="sim-away-you-tag" class="hidden px-1 py-0.2 rounded bg-gold text-onaccent font-mono text-[8px] font-extrabold shrink-0">TU</span>
+ <span id="sim-away-code" class="font-bold text-xs text-white truncate">Milan Rossoneri</span>
  </div>
- <div id="sim-away-formation" class="text-[10px] font-mono text-slate-400 truncate">4-3-3</div>
+ <div id="sim-away-formation" class="text-[10px] font-mono text-slate-400 truncate">4-2-3-1</div>
  </div>
  <div id="sim-away-crest" class="w-7 h-7 shrink-0"></div>
  </div>
@@ -1005,8 +1028,8 @@
  <!-- Subtle Single-Line Objective & Live Probability / Stamina Telemetry -->
  <div class="space-y-1.5">
  <div class="flex items-center justify-between gap-2 text-[10.5px] text-gold/95">
- <span id="sim-objective-banner" class="truncate font-medium">🎯 执教目标</span>
- <span id="sim-diversity-tracker" class="font-mono text-[10px] text-slate-400 shrink-0">战术 0/2</span>
+ <span id="sim-objective-banner" class="truncate font-medium">🎯 Obiettivo Tattico</span>
+ <span id="sim-diversity-tracker" class="font-mono text-[10px] text-slate-400 shrink-0">Varietà 0/2</span>
  </div>
  <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden flex">
  <div id="sim-bar-h" class="bg-emeraldai transition-all duration-300" style="width: 44%"></div>
@@ -1014,9 +1037,9 @@
  <div id="sim-bar-a" class="bg-cyanai transition-all duration-300" style="width: 30%"></div>
  </div>
  <div class="flex justify-between items-center font-mono text-[10px] text-slate-400">
- <span><span class="text-emeraldai font-bold" id="sim-prob-h">44%</span> · <span id="lbl-user-stam">体能</span> <strong id="sim-stam-user" class="text-slate-200">100%</strong></span>
+ <span><span class="text-emeraldai font-bold" id="sim-prob-h">44%</span> · <span id="lbl-user-stam">Tenuta</span> <strong id="sim-stam-user" class="text-slate-200">100%</strong></span>
  <span class="text-slate-300">xG <strong id="sim-xg-h" class="text-white">0.00</strong>-<strong id="sim-xg-a" class="text-white">0.00</strong> · <span class="text-gold">xT</span> <strong id="sim-xt-h" class="text-gold">0.00</strong>-<strong id="sim-xt-a" class="text-gold">0.00</strong></span>
- <span><span id="lbl-opp-stam">对手</span> <strong id="sim-stam-opp" class="text-slate-200">100%</strong> · <span class="text-cyanai font-bold" id="sim-prob-a">30%</span></span>
+ <span><span id="lbl-opp-stam">Avv.</span> <strong id="sim-stam-opp" class="text-slate-200">100%</strong> · <span class="text-cyanai font-bold" id="sim-prob-a">30%</span></span>
  </div>
  </div>
  </div>
@@ -1033,20 +1056,20 @@
  <!-- 4 Clean Tactical Command Buttons (With Dynamic Counter Recommendation Badge) -->
  <div class="bg-card/95 border-b border-borderdim/70 px-3.5 py-2.5 shrink-0">
  <div class="flex items-center justify-between mb-2">
- <span id="lbl-tactical-cmds" class="text-[11px] font-semibold text-slate-300">临场战术指挥</span>
- <span id="sim-bonus-target-hint" class="text-[10.5px] text-gold/90 truncate max-w-[180px]">推荐：链式防反</span>
+ <span id="lbl-tactical-cmds" class="text-[11px] font-semibold text-slate-300">Comandi Tattici</span>
+ <span id="sim-bonus-target-hint" class="text-[10.5px] text-gold/90 truncate max-w-[180px]">Consigliata: Catenaccio</span>
  </div>
  <div class="grid grid-cols-2 gap-2">
  <button onclick="triggerTacticalCommand('highPress')" id="cmd-btn-highPress" class="cmd-card relative overflow-hidden px-2.5 py-2 rounded-xl bg-card hover:bg-cardhover border border-borderdim/70 text-left transition active:scale-95 flex items-center justify-between min-h-[46px]">
  <div id="cmd-fill-highPress" class="hidden absolute inset-0 bg-emeraldai/15 pointer-events-none origin-left" style="transform: scaleX(0); will-change: transform;"></div>
  <div class="relative z-10 min-w-0 pr-1">
  <div class="flex items-center gap-1">
- <div id="cmd-title-highPress" class="text-xs font-bold text-emeraldai truncate">高位逼抢</div>
- <span id="cmd-rec-highPress" class="hidden px-1 py-0.2 rounded bg-gold/15 text-gold font-mono text-[8.5px] font-bold shrink-0">推荐</span>
+ <div id="cmd-title-highPress" class="text-xs font-bold text-emeraldai truncate">Pressing Alto</div>
+ <span id="cmd-rec-highPress" class="hidden px-1 py-0.2 rounded bg-gold/15 text-gold font-mono text-[8.5px] font-bold shrink-0">Top</span>
  <span id="cmd-timer-highPress" class="hidden px-1 py-0.2 rounded bg-emeraldai/25 text-emeraldai font-mono text-[9px] font-extrabold shrink-0">14'</span>
  <span id="cmd-lock-highPress" class="hidden text-[9px] text-slate-400 shrink-0">🔒</span>
  </div>
- <div id="cmd-sub-highPress" class="text-[10.5px] text-slate-400 truncate mt-0.5">高位施压 · 身后有险</div>
+ <div id="cmd-sub-highPress" class="text-[10.5px] text-slate-400 truncate mt-0.5">Pressione alta · Rischio dietro</div>
  </div>
  <span class="relative z-10 text-sm shrink-0">⚡</span>
  <div id="cmd-prog-highPress" class="hidden absolute bottom-0 left-0 right-0 h-1 bg-emeraldai pointer-events-none origin-left" style="transform: scaleX(0); will-change: transform;"></div>
@@ -1056,12 +1079,12 @@
  <div id="cmd-fill-catenaccio" class="hidden absolute inset-0 bg-cyanai/15 pointer-events-none origin-left" style="transform: scaleX(0); will-change: transform;"></div>
  <div class="relative z-10 min-w-0 pr-1">
  <div class="flex items-center gap-1">
- <div id="cmd-title-catenaccio" class="text-xs font-bold text-cyanai truncate">意式链式防反</div>
- <span id="cmd-rec-catenaccio" class="hidden px-1 py-0.2 rounded bg-gold/15 text-gold font-mono text-[8.5px] font-bold shrink-0">推荐</span>
+ <div id="cmd-title-catenaccio" class="text-xs font-bold text-cyanai truncate">Catenaccio</div>
+ <span id="cmd-rec-catenaccio" class="hidden px-1 py-0.2 rounded bg-gold/15 text-gold font-mono text-[8.5px] font-bold shrink-0">Top</span>
  <span id="cmd-timer-catenaccio" class="hidden px-1 py-0.2 rounded bg-cyanai/25 text-cyanai font-mono text-[9px] font-extrabold shrink-0">14'</span>
  <span id="cmd-lock-catenaccio" class="hidden text-[9px] text-slate-400 shrink-0">🔒</span>
  </div>
- <div id="cmd-sub-catenaccio" class="text-[10.5px] text-slate-400 truncate mt-0.5">收缩防线 · 稳守反击</div>
+ <div id="cmd-sub-catenaccio" class="text-[10.5px] text-slate-400 truncate mt-0.5">Blocco basso · Contropiede</div>
  </div>
  <span class="relative z-10 text-sm shrink-0">🛡️</span>
  <div id="cmd-prog-catenaccio" class="hidden absolute bottom-0 left-0 right-0 h-1 bg-cyanai pointer-events-none origin-left" style="transform: scaleX(0); will-change: transform;"></div>
@@ -1071,12 +1094,12 @@
  <div id="cmd-fill-wingOverload" class="hidden absolute inset-0 bg-gold/15 pointer-events-none origin-left" style="transform: scaleX(0); will-change: transform;"></div>
  <div class="relative z-10 min-w-0 pr-1">
  <div class="flex items-center gap-1">
- <div id="cmd-title-wingOverload" class="text-xs font-bold text-gold truncate">两翼超载</div>
- <span id="cmd-rec-wingOverload" class="hidden px-1 py-0.2 rounded bg-gold/15 text-gold font-mono text-[8.5px] font-bold shrink-0">推荐</span>
+ <div id="cmd-title-wingOverload" class="text-xs font-bold text-gold truncate">Sovraccarico Fasce</div>
+ <span id="cmd-rec-wingOverload" class="hidden px-1 py-0.2 rounded bg-gold/15 text-gold font-mono text-[8.5px] font-bold shrink-0">Top</span>
  <span id="cmd-timer-wingOverload" class="hidden px-1 py-0.2 rounded bg-golddim text-gold font-mono text-[9px] font-extrabold shrink-0">14'</span>
  <span id="cmd-lock-wingOverload" class="hidden text-[9px] text-slate-400 shrink-0">🔒</span>
  </div>
- <div id="cmd-sub-wingOverload" class="text-[10.5px] text-slate-400 truncate mt-0.5">边路拉扯 · 破铁桶</div>
+ <div id="cmd-sub-wingOverload" class="text-[10.5px] text-slate-400 truncate mt-0.5">2v1 fasce · Apri blocco basso</div>
  </div>
  <span class="relative z-10 text-sm shrink-0">🏹</span>
  <div id="cmd-prog-wingOverload" class="hidden absolute bottom-0 left-0 right-0 h-1 bg-gold pointer-events-none origin-left" style="transform: scaleX(0); will-change: transform;"></div>
@@ -1084,8 +1107,8 @@
 
  <button onclick="triggerTacticalCommand('superSub')" id="cmd-btn-superSub" class="cmd-card relative overflow-hidden px-2.5 py-2 rounded-xl bg-card hover:bg-cardhover border border-borderdim/70 text-left transition active:scale-95 flex items-center justify-between min-h-[46px]">
  <div class="relative z-10 min-w-0 pr-1">
- <div id="cmd-title-superSub" class="text-xs font-bold text-coralai truncate">奇兵换人</div>
- <div id="cmd-sub-superSub" class="text-[10.5px] text-slate-400 truncate mt-0.5">恢复 +18% 体能</div>
+ <div id="cmd-title-superSub" class="text-xs font-bold text-coralai truncate">Cambio Decisivo</div>
+ <div id="cmd-sub-superSub" class="text-[10.5px] text-slate-400 truncate mt-0.5">Recupera +18% tenuta</div>
  </div>
  <span class="relative z-10 text-sm shrink-0">🔄</span>
  </button>
@@ -1095,8 +1118,8 @@
  <!-- Scrolling Live Event Stream -->
  <div class="flex-1 min-h-0 bg-appbg px-3.5 pt-2 safe-bottom-pad overflow-y-auto overscroll-y-contain custom-scroll flex flex-col">
  <div class="text-[10.5px] text-slate-500 mb-1.5 flex justify-between items-center">
- <span id="lbl-event-stream">赛况事件流</span>
- <span id="lbl-telemetry-status" class="text-emeraldai font-mono text-[10px]">● 实时推演</span>
+ <span id="lbl-event-stream">Cronaca Live</span>
+ <span id="lbl-telemetry-status" class="text-emeraldai font-mono text-[10px]">● TELEMETRIA ATTIVA</span>
  </div>
  <div id="sim-event-log" class="space-y-1.5 text-xs">
  <!-- Events prepended here -->
@@ -1233,8 +1256,8 @@
  leaderboardHeading: "Leaderboard",
  youLabel: "You",
 
- diySkinsHeading: "2D Tactical Pitch Views",
- diyFramesHeading: "Telemetry Halo Overlays",
+ diySkinsHeading: "2D Pitch Skins",
+ diyFramesHeading: "Player Marker Frames",
  equipped: "Equipped",
  equip: "Equip",
  vipIncluded: "Pro / Elite",
@@ -1259,17 +1282,17 @@
  mimitModalHtml: `
  <div class="bg-appbg p-3 rounded-2xl border border-gold/40">
  <div class="flex items-center justify-between mb-1">
- <h4 class="font-bold text-gold">1. Pan-European Bayes Dixon-Coles & 12×8 Spatial xT Engine (v3.15 TRL 4–5)</h4>
- <span class="px-1.5 py-0.2 rounded bg-golddim text-gold font-mono text-[9px] font-bold">5,256 Real Matches</span>
+ <h4 class="font-bold text-gold">1. Pan-European Empirical Bayes, 12×8 Spatial xT & B2B Coach Engine (TRL 4–5)</h4>
+ <span class="px-1.5 py-0.2 rounded bg-golddim text-gold font-mono text-[9px] font-bold">v3.15 CI-Verified</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed">Implemented pre-commercial system featuring a <strong>Pan-European Time-Decayed Empirical Bayes Dixon-Coles engine</strong> calibrated on <strong>5,256 real Big-5 matches / 119 clubs</strong> (3,504 OOS matches: RPS <span class="font-mono text-emeraldai">-2.41%</span>, ECE <span class="font-mono text-emeraldai">-71.1%</span> to 0.0083 across 4-step monotonic ablation), a <strong>12×8 Spatial Markov xT solver</strong> (96 states, 28 iters, ρ(M)=0.532, err 6.39e-9), a 4-endpoint <strong>FastAPI microservice</strong>, 15 automated pytest CI checks, and the <strong>4,000× Monte Carlo Coach Workbench</strong>. Post-incorporation roadmap: production cloud ETL/PostgreSQL cluster, hierarchical transfer priors for Serie B/C & youth squads, and coach-calibrated dynamic xT transition kernels.</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed">Pre-commercial TRL 4–5 system combining: (i) Python <strong>Time-Decayed Empirical Bayes Dixon-Coles</strong> engine (<span class="font-mono text-white">tactica_bayes_dc_engine.py</span>) calibrated across <strong>5,256 real Europe Big-5 matches / 119 clubs</strong> (3,504 OOS matches, 5/5 leagues improved, <strong>ECE −71.1%</strong> to <span class="font-mono text-emeraldai">0.00830</span>); (ii) <strong>12×8 Spatial Markov Expected Threat (xT)</strong> absorbing Bellman solver (<span class="font-mono text-cyanai">ρ(M)=0.53243</span>) integrated as a live 2D heatmap; (iii) 4-endpoint <strong>FastAPI</strong> microservice (<span class="font-mono text-white">api_server.py</span>) & <strong>15 automated pytest CI checks</strong>; and (iv) <strong>B2B Coach Workbench</strong> (<span class="font-mono text-gold">?view=coach</span>, 4,000× Monte Carlo & brief export). Post-incorporation roadmap: Year 1 Web/PWA + containerized FastAPI/PostgreSQL (€3,200 budget); Year 2 Capacitor iOS/Android & Politecnico di Torino dynamic youth xT kernels.</p>
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-emeraldai/40">
  <div class="flex items-center justify-between mb-1">
  <h4 class="font-bold text-emeraldai">2. D.L. 179/2012 Art. 25 — Phase 1 (Years 1–3, Opzione A)</h4>
  <span class="px-1.5 py-0.2 rounded bg-emeraldai/15 text-emeraldai font-mono text-[9px] font-bold">Codice 066 + 068</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Primary Qualifying Criterion (Codice 066 — R&D ≥ 15%):</strong> Statutory R&D ratio reaches <strong>55.6% (Y1)</strong>, <strong>54.7% (Y2)</strong>, and <strong>34.7% of Production Value (€94,000) / 51.0% of Total Cost (€63,914.80) in Y3</strong> (strict pure-tech R&D excluding CFO = <strong>46.9% / 46.9% / 30.8%</strong>).<br><strong>• Secondary IP Protection (Codice 068 — SIAE Software):</strong> Clean-room source code registered with the <em>Registro Pubblico Speciale per i Programmi per Elaboratore</em> (SIAE) within months 4–6 in Turin.<br><strong>• Dual Co-Founder Board & Engineering Pipeline:</strong> CEO & CTO (60%, Waseda Master's & UofT Economics B.A., 10+ yrs Tencent/HK sports tech) + CFO & CCO (40%, Accounting B.A., 10+ yrs audit & commercial banking RM), backed by a €3,200 Y1 managed cloud & Web/PWA engineering budget (Capacitor mobile builds sequenced in Y2) and Politecnico di Torino <em>Tirocinio Curriculare</em> internships (1 in Y2, 3 in Y3).</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Primary Qualifying Criterion (Codice 066 — R&D ≥ 15%):</strong> Statutory R&D ratio reaches <strong>55.6% (Y1)</strong>, <strong>54.7% (Y2)</strong>, and <strong>34.7% of Production Value (€94,000) / 51.0% of Total Cost (€63,914.80) in Y3</strong> (strict pure-tech R&D excluding CFO = <strong>46.9% / 46.9% / 30.8%</strong>).<br><strong>• Secondary IP Protection (Codice 068 — SIAE Software):</strong> Clean-room production backend & B2B source code registered with the <em>Registro Pubblico Speciale per i Programmi per Elaboratore</em> (SIAE) within months 4–6 in Turin.<br><strong>• Dual Co-Founder Board & Engineering Pipeline:</strong> CEO & CTO (60%, Waseda Master's & UofT Economics B.A., 10+ yrs Tencent/HK sports tech) + CFO & CCO (40%, Accounting B.A., 10+ yrs audit & commercial banking RM), backed by a €3,200 Y1 Web/PWA & cloud engineering budget and Politecnico di Torino <em>Tirocinio Curriculare</em> internships (1 in Y2, 3 in Y3).</p>
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-cyanai/40">
  <div class="flex items-center justify-between mb-1">
@@ -1287,10 +1310,10 @@
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-borderdim">
  <div class="flex items-center justify-between mb-1">
- <h4 class="font-bold text-coralai">5. "Three-Zero" Compliance Firewall (ADM, Clean-Room IP, GDPR)</h4>
- <span class="px-1.5 py-0.2 rounded bg-coralai/15 text-coralai font-mono text-[9px] font-bold">Zero Wagering</span>
+ <h4 class="font-bold text-coralai">5. "Three-Zero" Compliance Firewall (ADM, Clean-Room IP, GDPR/OSS)</h4>
+ <span class="px-1.5 py-0.2 rounded bg-coralai/15 text-coralai font-mono text-[9px] font-bold">Zero Wagering & Youth Safe</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Zero Gambling Risk (ADM):</strong> Pure educational coaching interface with star-rated tactical drills (★☆☆ / ★★☆ / ★★★ — zero odds or betting multipliers). Academy Credits (✦) & XP are closed-loop educational tokens with zero cash-out, zero P2P trading, and zero wagering — entirely outside <em>ADM</em> gambling scope. B2B youth academy (ASD) & minor accounts operate 100% ad-free by default.<br><strong>• Clean-Room IP & App Store 3.1.2:</strong> 60 fictional geographic clubs (e.g., TOR - Turin Zebras), original geometric SVG crests, proprietary statistical parameters calibrated from public historical league scorelines (zero third-party commercial data dependency), and full GDPR / Apple App Store 3.1.2 compliance.</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Zero Gambling Exposure & Youth Isolation (ADM):</strong> Pure coaching terminology and star-rated pedagogical drills (★☆☆ / ★★☆ / ★★★ — zero odds or betting multipliers). <strong>Academy Credits (✦)</strong>, <strong>Daily Sim Credits (◈)</strong>, and XP are strictly closed-loop educational metrics with zero cash-out, zero P2P trading, and zero wagering — outside <em>ADM</em> gaming scope. Voluntary Sponsor Clips are adult-only (18+) and <strong>100% physically disabled on B2B youth academy (ASD) & minor accounts</strong> (verifiable via the ASD Mode toggle in Profile).<br><strong>• Clean-Room IP & EU Governance:</strong> 60 client clubs, 119 Pan-European geographic codes (e.g., TOR, AMB, MIL), original SVG crests, calibration solely from 5,256 public scorelines stripped of odds, plus EU GDPR, EU OSS VAT, and Y2 App Store 3.1.2 / Google Play compliance.</p>
  </div>
  `
  },
@@ -1321,8 +1344,8 @@
  leaderboardHeading: "Classifica",
  youLabel: "Tu",
 
- diySkinsHeading: "Viste Campo Tattico 2D",
- diyFramesHeading: "Aureole Telemetriche",
+ diySkinsHeading: "Temi Campo 2D",
+ diyFramesHeading: "Cornici Giocatori",
  equipped: "In Uso",
  equip: "Usa",
  vipIncluded: "Incluso Elite/Pro",
@@ -1347,17 +1370,17 @@
  mimitModalHtml: `
  <div class="bg-appbg p-3 rounded-2xl border border-gold/40">
  <div class="flex items-center justify-between mb-1">
- <h4 class="font-bold text-gold">1. Motore Bayes Dixon-Coles Big-5 & Markov xT 12×8 (v3.15 TRL 4–5)</h4>
- <span class="px-1.5 py-0.2 rounded bg-golddim text-gold font-mono text-[9px] font-bold">5.256 Gare Reali</span>
+ <h4 class="font-bold text-gold">1. Motore Bayesiano Pan-Europeo, xT Spaziale 12×8 & Studio Allenatore (TRL 4–5)</h4>
+ <span class="px-1.5 py-0.2 rounded bg-golddim text-gold font-mono text-[9px] font-bold">v3.15 Verificato CI</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed">Sistema pre-commerciale operativo dotato di <strong>motore Empirical Bayes Dixon-Coles a decadimento temporale</strong> calibrato su <strong>5.256 gare reali dei Big-5 europei / 119 club</strong> (3.504 gare OOS: RPS <span class="font-mono text-emeraldai">-2,41%</span>, ECE <span class="font-mono text-emeraldai">-71,1%</span> a 0,0083 su studio di ablazione monotono in 4 fasi), <strong>risolutore spaziale Markov xT 12×8</strong> (96 stati, 28 iter., ρ(M)=0,532, err. 6,39e-9), <strong>microservizio FastAPI</strong> a 4 endpoint, 15 test CI pytest e <strong>Area Allenatore Monte Carlo 4.000×</strong>. Roadmap post-costituzione: cluster cloud ETL/PostgreSQL in produzione, prior gerarchici per Serie B/C e settori giovanili, e kernel xT dinamici calibrati con allenatori piemontesi.</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed">Sistema pre-commerciale TRL 4–5 operativo con: (i) motore Python <strong>Empirical Bayes Dixon-Coles a decadimento temporale</strong> (<span class="font-mono text-white">tactica_bayes_dc_engine.py</span>) calibrato su <strong>5.256 partite reali Big-5 / 119 club</strong> (3.504 OOS, 5/5 leghe migliorate, <strong>ECE −71,1%</strong> fino a <span class="font-mono text-emeraldai">0,00830</span>); (ii) solutore <strong>Markov Spaziale xT 12×8</strong> a 96 stati (<span class="font-mono text-cyanai">ρ(M)=0,53243</span>) con mappa termica 2D live; (iii) microservizio <strong>FastAPI</strong> a 4 endpoint (<span class="font-mono text-white">api_server.py</span>) e <strong>15 test pytest CI</strong>; (iv) <strong>Studio Allenatore B2B</strong> (<span class="font-mono text-gold">?view=coach</span>, Monte Carlo 4.000× ed export report). Roadmap post-costituzione: Anno 1 Web/PWA + FastAPI/PostgreSQL (€3.200); Anno 2 Capacitor iOS/Android e kernel xT giovanili con il Politecnico di Torino.</p>
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-emeraldai/40">
  <div class="flex items-center justify-between mb-1">
  <h4 class="font-bold text-emeraldai">2. D.L. 179/2012 Art. 25 — Fase 1 (Anni 1–3, Opzione A)</h4>
  <span class="px-1.5 py-0.2 rounded bg-emeraldai/15 text-emeraldai font-mono text-[9px] font-bold">Codici 066 + 068</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Requisito Principale (Codice 066 — Spese R&S ≥ 15%):</strong> Incidenza R&S pari al <strong>55,6% (Anno 1)</strong>, <strong>54,7% (Anno 2)</strong> e <strong>34,7% sul valore della produzione (€94.000) / 51,0% sui costi (€63.914,80) all'Anno 3</strong> (R&S puramente tecnica escluso CFO = <strong>46,9% / 46,9% / 30,8%</strong>).<br><strong>• Tutela IP Software (Codice 068 — Registro SIAE):</strong> Deposito del codice sorgente originario presso il <em>Registro Pubblico Speciale per i Programmi per Elaboratore</em> (SIAE) nei mesi 4–6 dalla costituzione a Torino.<br><strong>• Governance CdA & Politecnico di Torino:</strong> CEO & CTO (60%, Master Waseda & Economia UofT, 10+ anni Tencent/HK sports tech) + CFO & CCO (40%, Laurea in Economia/Contabilità, 10+ anni audit e corporate banking RM), supportati da €3.200 di budget cloud/Web-PWA Anno 1 (app Capacitor in Anno 2) e <em>Tirocini Curriculari</em> al Politecnico di Torino (1 nell'Anno 2, 3 nell'Anno 3).</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Requisito Principale (Codice 066 — Spese R&S ≥ 15%):</strong> Incidenza R&S pari al <strong>55,6% (Anno 1)</strong>, <strong>54,7% (Anno 2)</strong> e <strong>34,7% sul valore della produzione (€94.000) / 51,0% sui costi (€63.914,80) all'Anno 3</strong> (R&S puramente tecnica escluso CFO = <strong>46,9% / 46,9% / 30,8%</strong>).<br><strong>• Tutela IP Software (Codice 068 — Registro SIAE):</strong> Deposito del codice sorgente di produzione presso il <em>Registro Pubblico Speciale per i Programmi per Elaboratore</em> (SIAE) nei mesi 4–6 dalla costituzione a Torino.<br><strong>• Governance CdA & Politecnico di Torino:</strong> CEO & CTO (60%, Master Waseda & Economia UofT, 10+ anni Tencent/HK sports tech) + CFO & CCO (40%, Laurea in Economia/Contabilità, 10+ anni audit e corporate banking RM), supportati da €3.200 di budget cloud/Web-PWA Anno 1 e <em>Tirocini Curriculari</em> al Politecnico di Torino (1 nell'Anno 2, 3 nell'Anno 3).</p>
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-cyanai/40">
  <div class="flex items-center justify-between mb-1">
@@ -1375,10 +1398,10 @@
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-borderdim">
  <div class="flex items-center justify-between mb-1">
- <h4 class="font-bold text-coralai">5. Firewall "Triplo Zero" (Conformità ADM, Clean-Room IP, GDPR)</h4>
- <span class="px-1.5 py-0.2 rounded bg-coralai/15 text-coralai font-mono text-[9px] font-bold">Zero Scommesse</span>
+ <h4 class="font-bold text-coralai">5. Firewall "Triplo Zero" (ADM, Clean-Room IP, GDPR/OSS & Tutela Minori)</h4>
+ <span class="px-1.5 py-0.2 rounded bg-coralai/15 text-coralai font-mono text-[9px] font-bold">Zero Scommesse · ASD Safe</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Zero Rischio Gioco d'Azzardo (ADM):</strong> Interfaccia puramente didattica con difficoltà a stelle (★☆☆ / ★★☆ / ★★★ — zero quote o moltiplicatori). Crediti Accademia (✦) e XP sono crediti didattici a circuito chiuso senza prelievo in denaro, scambio P2P o scommesse, totalmente esclusi dal perimetro <em>ADM</em>. Gli account B2B delle scuole calcio (ASD) e minori sono al 100% privi di annunci.<br><strong>• Clean-Room IP & App Store 3.1.2:</strong> 60 club geografici fittizi (es. TOR - Torino Zebre), stemmi vettoriali originali, parametri statistici proprietari calibrati su risultati storici pubblici (zero dipendenza da licenze dati di terze parti) e piena conformità GDPR / Apple App Store 3.1.2.</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• Zero Gioco d'Azzardo & Isolamento ASD (ADM):</strong> Terminologia puramente tecnica con esercizi a stelle (★☆☆ / ★★☆ / ★★★ — zero quote o moltiplicatori). <strong>Crediti Accademia (✦)</strong>, <strong>Crediti Sim (◈)</strong> e XP sono metriche didattiche a circuito chiuso senza prelievo, scambio P2P o scommesse, totalmente fuori dal perimetro <em>ADM</em>. Le Clip Sponsor volontarie sono riservate agli adulti (18+) e <strong>disattivate al 100% sugli account Scuole Calcio ASD e minori</strong> (verificabile tramite selettore Modalità ASD nel Profilo).<br><strong>• Clean-Room IP & Conformità UE:</strong> 60 club client, 119 codici geografici pan-europei (es. TOR, AMB, MIL), stemmi SVG originali, calibrazione esclusivamente su 5.256 risultati storici pubblici privi di quote, GDPR, IVA EU OSS e conformità App Store 3.1.2 / Google Play.</p>
  </div>
  `
  },
@@ -1409,8 +1432,8 @@
  leaderboardHeading: "战术家排行榜",
  youLabel: "我",
 
- diySkinsHeading: "2D 战术球场视图",
- diyFramesHeading: "棋子遥测光环",
+ diySkinsHeading: "2D 球场皮肤",
+ diyFramesHeading: "棋子光环边框",
  equipped: "使用中",
  equip: "装备",
  vipIncluded: "会员专属",
@@ -1435,17 +1458,17 @@
  mimitModalHtml: `
  <div class="bg-appbg p-3 rounded-2xl border border-gold/40">
  <div class="flex items-center justify-between mb-1">
- <h4 class="font-bold text-gold">1. 泛欧五大联赛贝叶斯 Dixon-Coles 与 12×8 空间 xT 引擎（v3.15 TRL 4–5）</h4>
- <span class="px-1.5 py-0.2 rounded bg-golddim text-gold font-mono text-[9px] font-bold">5,256 场实证</span>
+ <h4 class="font-bold text-gold">1. 泛欧经验贝叶斯引擎、12×8 空间 xT 与 B2B 教练工作台（TRL 4–5）</h4>
+ <span class="px-1.5 py-0.2 rounded bg-golddim text-gold font-mono text-[9px] font-bold">v3.15 CI 已验证</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed">已交付可运行预商用系统：核心集成<strong>泛欧时间衰减经验贝叶斯 Dixon-Coles 引擎</strong>，基于 <strong>5,256 场欧洲五大联赛真实比分 / 119 支球队</strong>校准（3,504 场样本外回测 5/5 联赛全胜基线，汇总 RPS <span class="font-mono text-emeraldai">-2.41%</span>、4 步单调消融 ECE 降 <span class="font-mono text-emeraldai">-71.1%</span> 至 0.0083），同步落地 <strong>12×8 空间马尔可夫 xT 求解器</strong>（96 状态、28 次迭代收敛、谱半径 0.532、解析误差 6.39e-9）、4 端点 <strong>FastAPI 微服务</strong>、15 项自动化 CI 测试及 <strong>4,000× 蒙特卡洛教练工作台</strong>。设立后演进至生产级云端自动 ETL/PostgreSQL 集群、意乙/意丙及青训分层贝叶斯迁移先验与本土教练遥测动态 xT 转移核。</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed">已交付可复现的 TRL 4–5 预商用系统：（1）Python <strong>时间衰减经验贝叶斯 Dixon-Coles</strong> 校准引擎（<span class="font-mono text-white">tactica_bayes_dc_engine.py</span>），覆盖<strong>欧洲五大联赛 5,256 场真实比分 / 119 支俱乐部</strong>（3,504 场样本外回测 5/5 联赛全面胜出，<strong>ECE 降低 71.1%</strong> 至 <span class="font-mono text-emeraldai">0.00830</span>）；（2）<strong>12×8 空间马尔可夫预期威胁（xT）</strong>96 状态贝尔曼求解器（<span class="font-mono text-cyanai">ρ(M)=0.53243</span>）与实时 2D 热力图；（3）4 端点 <strong>FastAPI</strong> 微服务（<span class="font-mono text-white">api_server.py</span>）及 <strong>15 项 pytest 自动化 CI 验证</strong>；（4）<strong>B2B 教练工作台</strong>（<span class="font-mono text-gold">?view=coach</span>，4,000× 蒙特卡洛对比与简报导出）。设立后第 1 年聚焦高资本效率 Web/PWA + 容器化 FastAPI/PostgreSQL（€3,200 预算），第 2 年以 Capacitor 封装双端并携手都灵理工大学实习生研发青训动态 xT 核。</p>
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-emeraldai/40">
  <div class="flex items-center justify-between mb-1">
  <h4 class="font-bold text-emeraldai">2. D.L. 179/2012 第 25 条 — 第一阶段（第 1–3 年，Opzione A）</h4>
  <span class="px-1.5 py-0.2 rounded bg-emeraldai/15 text-emeraldai font-mono text-[9px] font-bold">代码 066 + 068</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• 首期主申报指标（Codice 066 — 研发支出占比 ≥ 15%）：</strong>法定研发占比达 <strong>55.6%（第 1 年）</strong>、<strong>54.7%（第 2 年）</strong>及 <strong>34.7%（第 3 年按较高之总产值 €94,000 计；按总成本 €63,914.80 计为 51.0%）</strong>（剔除 CFO 后的纯技术研发占比仍达 <strong>46.9% / 46.9% / 30.8%</strong>）。<br><strong>• 知识产权双保险（Codice 068 — SIAE 软著登记）：</strong>都灵设立后第 4–6 个月内向意大利版权与软件保护局（SIAE）<em>计算机程序特别公共登记簿</em>完成原创源码确权。<br><strong>• 双核董事会与工程产学研：</strong>CEO & CTO（持股 60%，早稻田硕士 + 多伦多大学经济学学士，10 年腾讯/香港数字体育研发）+ CFO & CCO（持股 40%，会计学学士，10 余年审计与商业银行对公 RM），配套首年 €3,200 托管云端与 Web/PWA 工程预算（第 2 年再推出 Capacitor 移动商店版）及都灵理工大学 <em>Tirocinio Curriculare</em> 硕士实习（Y2 1 名、Y3 3 名）。</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• 首期主申报指标（Codice 066 — 研发支出占比 ≥ 15%）：</strong>法定研发占比达 <strong>55.6%（第 1 年）</strong>、<strong>54.7%（第 2 年）</strong>及 <strong>34.7%（第 3 年按较高之总产值 €94,000 计；按总成本 €63,914.80 计为 51.0%）</strong>（剔除 CFO 后的纯技术研发占比仍达 <strong>46.9% / 46.9% / 30.8%</strong>）。<br><strong>• 知识产权双保险（Codice 068 — SIAE 软著登记）：</strong>都灵设立后第 4–6 个月内向意大利版权与软件保护局（SIAE）<em>计算机程序特别公共登记簿</em>完成生产级源码确权。<br><strong>• 双核董事会与工程产学研：</strong>CEO & CTO（持股 60%，早稻田硕士 + 多伦多大学经济学学士，10 年腾讯/香港数字体育研发）+ CFO & CCO（持股 40%，会计学学士，10 余年审计与商业银行对公 RM），配套首年 €3,200 云端与 Web/PWA 工程预算及都灵理工大学 <em>Tirocinio Curriculare</em> 硕士实习（Y2 1 名、Y3 3 名）。</p>
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-cyanai/40">
  <div class="flex items-center justify-between mb-1">
@@ -1463,10 +1486,10 @@
  </div>
  <div class="bg-appbg p-3 rounded-2xl border border-borderdim">
  <div class="flex items-center justify-between mb-1">
- <h4 class="font-bold text-coralai">5. “三零”合规防火墙（ADM 非博彩、净室原创 IP、GDPR）</h4>
- <span class="px-1.5 py-0.2 rounded bg-coralai/15 text-coralai font-mono text-[9px] font-bold">ADM 非博彩合规</span>
+ <h4 class="font-bold text-coralai">5. “三零”合规防火墙（ADM 非博彩、净室 IP、GDPR/OSS 与青训隔离）</h4>
+ <span class="px-1.5 py-0.2 rounded bg-coralai/15 text-coralai font-mono text-[9px] font-bold">零博彩 · 青训零广告</span>
  </div>
- <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• 零博彩监管风险（ADM）：</strong>全界面采用纯执教指令与教学挑战星级（★☆☆ / ★★☆ / ★★★，彻底去除赔率与倍率表达）；所有学院积分（✦）与教练经验均为封闭式教学激励积分，严禁法币提现、P2P 交易或现金竞猜，完全脱离意大利 <em>ADM</em> 博彩监管管辖；B2B 青训学院（ASD）及未成年学员账户默认 100% 物理剥离所有赞助短片。<br><strong>• 100% 净室原创 IP 与数据独立性：</strong>内置 60 支架空地理俱乐部（如 TOR - Turin Zebras）与原创几何矢量队徽，底层攻防参数基于公开历史比分自研校准（零第三方商业数据依赖），全面遵循欧盟 GDPR 与 Apple App Store 第 3.1.2 条订阅规范。</p>
+ <p class="text-slate-300 text-[11px] leading-relaxed"><strong>• 零博彩监管风险与未成年人保护（ADM）：</strong>全界面采用纯执教指令与教学挑战星级（★☆☆ / ★★☆ / ★★★，零赔率、零倍率）；<strong>学院学分（✦）</strong>、<strong>每日推演额度（◈）</strong>与 XP 均为封闭式教学进阶指标，严禁提现、P2P 交易或现金竞猜，完全脱离 <em>ADM</em> 监管。自愿赞助短片仅限成人免费用户（18+），<strong>所有 B2B 青训学院（ASD）及未成年人账号默认 100% 物理隔离免广告</strong>（可在「我的」页面切换 ASD 模式实测验证）。<br><strong>• 100% 净室原创 IP 与欧盟合规：</strong>内置 60 支客户端俱乐部、119 个泛欧脱敏地理编码与原创几何队徽，校准数据仅取自 5,256 场剔除赔率的公开历史比分，全面遵循欧盟 GDPR、EU OSS 增值税及第 2 年 Apple App Store 3.1.2 / Google Play 规范。</p>
  </div>
  `
  }
@@ -2388,6 +2411,7 @@
 
  // Subscription Tiers: 'free' | 'elite' (€3.99/mo) | 'pro' (€9.99/mo) — Default Pro Coach for MIMIT evaluation
  subscriptionTier: 'pro',
+ youthAcademyMode: false,
  coachDailyRunsUsed: 0,
  checkedInToday: false,
  streakDays: 3,
@@ -2585,6 +2609,30 @@
  return state.subscriptionTier === 'pro';
  }
 
+ function isAdFreeEnvironment() {
+ return isPaidSubscriber() || Boolean(state.youthAcademyMode);
+ }
+
+ function toggleYouthAcademyMode() {
+ state.youthAcademyMode = !state.youthAcademyMode;
+ renderAll();
+ if (state.sim && state.sim.active && !document.getElementById('post-match-overlay').classList.contains('hidden')) {
+ renderPostMatchScoutBox();
+ }
+ showToast(state.youthAcademyMode
+ ? tr(
+ 'B2B Youth Academy (ASD) Isolation ON — 100% Ad-Free / Zero Sponsor Clips enforced.',
+ '已开启 B2B 青训学院（ASD）/ 未成年保护模式 — 全站 100% 零赞助短片物理隔离。',
+ 'Modalità ASD / Settore Giovanile ATTIVA — Isolamento 100% Zero Clip Sponsor applicato.'
+ )
+ : tr(
+ 'Switched to Standard Adult Mode (voluntary 18+ sponsor clips available on Free tier).',
+ '已切回标准成人模式（免费版可选自愿 18+ 赞助短片）。',
+ 'Modalità Adulti Standard attiva (clip sponsor 18+ volontarie solo su piano Base).'
+ )
+ );
+ }
+
  function getTierDisplayName(tier) {
  if (tier === 'pro') return tr('Pro Coach', '职业教练', 'Allenatore Pro');
  if (tier === 'elite') return tr('Elite Player', '精英球员', 'Giocatore Elite');
@@ -2616,7 +2664,7 @@
  );
  }
 
- const STORAGE_KEY = 'tactica_sim_state_v311_mimit';
+ const STORAGE_KEY = 'tactica_sim_state_v315_mimit';
 
  function applyAppTheme(themeId) {
  const theme = APP_THEMES.find(th => th.id === themeId) || APP_THEMES[0];
@@ -2640,6 +2688,7 @@
  coins: state.coins,
  leagueStamina: state.leagueStamina,
  subscriptionTier: state.subscriptionTier,
+ youthAcademyMode: Boolean(state.youthAcademyMode),
  coachDailyRunsUsed: state.coachDailyRunsUsed,
  checkedInToday: state.checkedInToday,
  streakDays: state.streakDays,
@@ -2673,6 +2722,7 @@
  if (typeof saved.coins === 'number') state.coins = saved.coins;
  if (typeof saved.leagueStamina === 'number') state.leagueStamina = saved.leagueStamina;
  if (['free', 'elite', 'pro'].includes(saved.subscriptionTier)) state.subscriptionTier = saved.subscriptionTier;
+ if (typeof saved.youthAcademyMode === 'boolean') state.youthAcademyMode = saved.youthAcademyMode;
  if (typeof saved.coachDailyRunsUsed === 'number') state.coachDailyRunsUsed = saved.coachDailyRunsUsed;
  if (Array.isArray(saved.classicPlayedToday)) state.classicPlayedToday = saved.classicPlayedToday;
  if (typeof saved.checkedInToday === 'boolean') state.checkedInToday = saved.checkedInToday;
@@ -2705,9 +2755,9 @@
 
  function resetDemoState() {
  const msg = tr(
- 'Reset all demo progress, academy credits, league standings, and settings back to default?',
- '确定要重置所有演示数据（学院积分、联赛积分、视图主题和语言设置）恢复初始状态吗？',
- 'Ripristinare tutti i dati della demo (crediti accademia, classifica, temi e lingua) ai valori iniziali?'
+ 'Reset all demo progress, Academy Credits (✦), league standings, and settings back to default?',
+ '确定要重置所有演示数据（学院学分 ✦、联赛积分、皮肤和语言设置）恢复初始状态吗？',
+ 'Ripristinare tutti i dati della demo (Crediti Accademia ✦, classifica, temi e lingua) ai valori iniziali?'
  );
  if (!confirm(msg)) return;
  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
@@ -2754,7 +2804,7 @@
  starBadge: '★☆☆',
  multLabel: '★☆☆',
  badgeText: tr('★☆☆ Control', '★☆☆ 控场演练', '★☆☆ Controllo'),
- subHint: tr('2+ goal win: +35✦', '净胜2球 +35✦', 'Scarto 2+: +35✦'),
+ subHint: tr('2+ goal win: +35 ✦', '净胜2球 +35 ✦', 'Scarto 2+: +35 ✦'),
  tierLabel: tr('★☆☆ Tactical Control Drill', '★☆☆ 控场演练评级', '★☆☆ Esercizio di Controllo'),
  winBaseCoins: 40,
  dominantBonusCoins: 35,
@@ -2772,7 +2822,7 @@
  starBadge: '★★★',
  multLabel: '★★★',
  badgeText: tr('★★★ Master', '★★★ 逆袭挑战', '★★★ Sfida Pro'),
- subHint: tr('Draw earns +45✦!', '逼平亦得 +45✦', 'Pari vale +45✦!'),
+ subHint: tr('Draw earns +45 ✦!', '逼平亦得 +45 ✦', 'Pari vale +45 ✦!'),
  tierLabel: tr('★★★ Master Tactical Challenge', '★★★ 大师级逆袭挑战', '★★★ Sfida Tattica Avanzata'),
  winBaseCoins: 110,
  dominantBonusCoins: 0,
@@ -3248,6 +3298,17 @@
  document.getElementById('pill-coins').textContent = state.coins;
  document.getElementById('pill-stamina').textContent = isPaidSubscriber() ? '∞' : `${state.leagueStamina}/${state.maxStamina}`;
 
+ const asdPill = document.getElementById('pill-asd-status');
+ if (asdPill) {
+ asdPill.classList.toggle('hidden', !state.youthAcademyMode);
+ asdPill.textContent = tr('🛡️ ASD', '🛡️ 青训', '🛡️ ASD');
+ asdPill.title = tr(
+ 'B2B Youth Academy / Minor Mode Active (100% Zero Sponsor Clips)',
+ 'B2B 青训/未成年隔离模式已启用（100% 零赞助短片）',
+ 'Modalità ASD / Minori Attiva (100% Zero Clip Sponsor)'
+ );
+ }
+
  const vipPill = document.getElementById('pill-vip-status');
  if (state.subscriptionTier === 'pro') {
  vipPill.textContent = tr('Pro Coach ★', '职业教练 ★', 'Pro ★');
@@ -3542,10 +3603,16 @@
  if (!isPaidSubscriber()) {
  if (state.leagueStamina <= 0) {
  showToast(
- tr(
- 'Daily Sim Credits exhausted! Top up via Sponsor Clip, Academy Credits, or upgrade to Elite Player in Me.',
- '今日推演额度已用完！可通过赞助短片、兑换学院积分或在「我的」开通精英球员享无限推演额度。',
- 'Crediti Sim giornalieri esauriti! Ricarica tramite clip sponsor, crediti accademia o passa a Giocatore Elite in Profilo.'
+ state.youthAcademyMode
+ ? tr(
+ 'Daily Sim Credits (◈) used! Top up via closed-loop Academy Credits (✦) or upgrade to Elite Player in Profile.',
+ '每日推演额度（◈）已用完！请使用封闭式学院学分（✦）补充或在「我的」升级精英球员。',
+ 'Crediti Sim giornalieri (◈) esauriti! Ricarica con Crediti Accademia (✦) o passa a Giocatore Elite in Profilo.'
+ )
+ : tr(
+ 'Daily Sim Credits (◈) used! Top up via Academy Credits (✦), voluntary 18+ Sponsor Clip, or Elite Player in Profile.',
+ '每日推演额度（◈）已用完！可使用学院学分（✦）、自愿成人赞助短片或在「我的」升级精英球员享无限额度。',
+ 'Crediti Sim giornalieri (◈) esauriti! Ricarica con Crediti Accademia (✦), Clip Sponsor 18+ volontaria o Giocatore Elite.'
  )
  );
  return;
@@ -3573,41 +3640,50 @@
  }
 
  function refillStaminaViaAd() {
+ if (state.youthAcademyMode) {
+ showToast(tr(
+ 'Sponsor Clips are 100% disabled in B2B Youth Academy (ASD) & Minor Isolation Mode. Use closed-loop Academy Credits (✦).',
+ 'B2B 青训学院（ASD）/ 未成年隔离模式下已 100% 物理禁用赞助短片，请使用封闭式学院学分（✦）。',
+ 'Le Clip Sponsor sono disattivate al 100% in Modalità ASD / Minori. Usa i Crediti Accademia (✦) a circuito chiuso.'
+ ));
+ return;
+ }
  if (isPaidSubscriber()) {
- showToast(tr('Your membership already includes Unlimited Sim Credits!', '当前会员方案已享无限推演额度！', 'Il tuo piano include già Simulazioni Illimitate!'));
+ showToast(tr('Your membership already includes Unlimited Sim Credits (◈ ∞)!', '当前会员方案已享无限推演额度（◈ ∞）！', 'Il tuo piano include già Crediti Sim illimitati (◈ ∞)!'));
  return;
  }
  if (state.leagueStamina >= state.maxStamina) {
- showToast(tr('Daily Sim Credits are already full (3/3)!', '当前每日推演额度已满（3/3）！', 'I Crediti Sim giornalieri sono già al massimo (3/3)!'));
+ showToast(tr('Daily Sim Credits are already full (◈ 3/3)!', '当前每日推演额度已满（◈ 3/3）！', 'I Crediti Sim giornalieri sono già al massimo (◈ 3/3)!'));
  return;
  }
- showToast(tr('Playing 2s Sponsor Clip...', '正在播放 2 秒赞助短片...', 'Riproduzione clip sponsor (2s)...'));
+ showToast(tr('Playing voluntary adult-only Sponsor Clip (18+, 2s)...', '正在播放自愿成人赞助短片（18+，2秒）...', 'Riproduzione Clip Sponsor volontaria 18+ (2s)...'));
  setTimeout(() => {
+ if (state.youthAcademyMode) return;
  state.leagueStamina = Math.min(state.maxStamina, state.leagueStamina + 2);
  renderHeaderResources();
  renderMyLeagueTab();
- showToast(tr('Sim Credits Topped Up (+2 ◈)!', '推演额度已补充（+2 ◈）！', 'Crediti Sim ricaricati (+2 ◈)!'));
+ showToast(tr('Daily Sim Credits topped up (+2 ◈)!', '每日推演额度已补充（+2 ◈）！', 'Crediti Sim ricaricati (+2 ◈)!'));
  }, 1500);
  }
 
  function refillStaminaViaCoins() {
  if (isPaidSubscriber()) {
- showToast(tr('Your membership already includes Unlimited Sim Credits!', '当前会员方案已享无限推演额度！', 'Il tuo piano include già Simulazioni Illimitate!'));
+ showToast(tr('Your membership already includes Unlimited Sim Credits (◈ ∞)!', '当前会员方案已享无限推演额度（◈ ∞）！', 'Il tuo piano include già Crediti Sim illimitati (◈ ∞)!'));
  return;
  }
  if (state.leagueStamina >= state.maxStamina) {
- showToast(tr('Daily Sim Credits are already full (3/3)!', '当前每日推演额度已满（3/3）！', 'I Crediti Sim giornalieri sono già al massimo (3/3)!'));
+ showToast(tr('Daily Sim Credits are already full (◈ 3/3)!', '当前每日推演额度已满（◈ 3/3）！', 'I Crediti Sim giornalieri sono già al massimo (◈ 3/3)!'));
  return;
  }
  if (state.coins < 40) {
- showToast(tr('Need 40 Academy Credits to refill Sim Credits.', '需要 40 学院积分兑换补满推演额度。', 'Servono 40 Crediti Accademia per ricaricare i Crediti Sim.'));
+ showToast(tr('Need 40 Academy Credits (✦) to restore Daily Sim Credits.', '需要 40 学院学分（✦）补满每日推演额度。', 'Servono 40 Crediti Accademia (✦) per ripristinare i Crediti Sim.'));
  return;
  }
  state.coins -= 40;
  state.leagueStamina = state.maxStamina;
  renderHeaderResources();
  renderMyLeagueTab();
- showToast(tr('Daily Sim Credits Restored (3/3)!', '每日推演额度已完全补满（3/3）！', 'Crediti Sim giornalieri ripristinati (3/3)!'));
+ showToast(tr('Daily Sim Credits restored (◈ 3/3)!', '每日推演额度已完全补满（◈ 3/3）！', 'Crediti Sim completamente ripristinati (◈ 3/3)!'));
  }
 
  function recordVirtualLeagueResult(userGoals, oppGoals, rivalId) {
@@ -3668,9 +3744,9 @@
  const divObj = DIVISIONS[state.divisionIdx];
  showToast(
  tr(
- `Promoted to ${divObj.nameEn}! +120 ✦ Academy Credits!`,
- `成功晋级至「${divObj.nameCn}」！获得 +120 ✦ 晋级积分！`,
- `Promosso in ${divObj.nameIt}! Bonus +120 ✦ Crediti!`
+ `Promoted to ${divObj.nameEn}! +120 Academy Credits (✦)!`,
+ `成功晋级至「${divObj.nameCn}」！获得 +120 学院学分（✦）！`,
+ `Promosso in ${divObj.nameIt}! Bonus +120 Crediti Accademia (✦)!`
  )
  );
  }
@@ -3752,15 +3828,15 @@
  `;
 
  document.getElementById('btn-play-league-text').textContent = isPaidSubscriber()
- ? tr(`Run Matchday Sim (∞ Credits)`, `启动本轮推演（无限额度）`, `Avvia Simulazione (Crediti ∞)`)
- : tr(`Run Matchday Sim (-1 Credit)`, `启动本轮推演（-1 额度）`, `Avvia Simulazione (-1 Credito)`);
- document.getElementById('lbl-refill-stamina').textContent = tr('Top Up Credits', '获取推演额度', 'Ricarica Crediti');
+ ? tr(`Play Match (◈ ∞ Sim Credits)`, `开始比赛（无限推演额度 ◈）`, `Gioca Partita (Crediti Sim ◈ ∞)`)
+ : tr(`Play Match (-1 ◈ Sim Credit)`, `开始比赛（-1 ◈ 推演额度）`, `Gioca Partita (-1 ◈ Credito Sim)`);
+ document.getElementById('lbl-refill-stamina').textContent = tr('Top-Up Sim Credits', '补充推演额度', 'Ricarica Crediti Sim');
 
  document.getElementById('standings-heading').textContent = tr('Division Standings', '联赛积分榜', 'Classifica Divisione');
  document.getElementById('standings-sub').textContent = tr(
- 'Top 2 promoted (+120 ✦)',
+ 'Top 2 promote (+120 ✦)',
  '前 2 名晋级 (+120 ✦)',
- 'Top 2 Promossi (+120 ✦)'
+ 'Prime 2 promosse (+120 ✦)'
  );
 
  const userPosIndex = state.leagueStandings.findIndex(r => r.isUser);
@@ -3796,8 +3872,16 @@
 
  const btnRefAd = document.getElementById('btn-refill-ad');
  const btnRefCoins = document.getElementById('btn-refill-coins');
- if (btnRefAd) btnRefAd.textContent = tr('▶ Sponsor Clip (+2 ◈)', '▶ 赞助短片 (+2 ◈)', '▶ Clip Sponsor (+2 ◈)');
- if (btnRefCoins) btnRefCoins.textContent = tr('Redeem 40 ✦', '40 ✦ 兑换补满', '40 ✦ Ricarica');
+ const asdNote = document.getElementById('asd-league-isolation-note');
+ if (asdNote) {
+ asdNote.classList.toggle('hidden', !state.youthAcademyMode);
+ asdNote.textContent = tr('🛡️ ASD Zero Ads', '🛡️ 青训零广告', '🛡️ ASD Zero Spot');
+ }
+ if (btnRefAd) {
+ btnRefAd.classList.toggle('hidden', Boolean(state.youthAcademyMode));
+ btnRefAd.textContent = tr('🎬 Clip 18+ (+2 ◈)', '🎬 成人短片 (+2 ◈)', '🎬 Clip 18+ (+2 ◈)');
+ }
+ if (btnRefCoins) btnRefCoins.textContent = tr('40 ✦ (Full)', '40 ✦ (回满)', '40 ✦ (Piena)');
 
  const thMap = {
  'th-club': tr('Club', '俱乐部', 'Club'),
@@ -4513,9 +4597,9 @@ Diagnosi Tattica: ${note}`
  const earnedXp = addXpAndCoins(checkinCoins, 60);
  showToast(
  tr(
- `Check-In Complete! +${checkinCoins} ✦ Credits & +${earnedXp} XP`,
- `打卡成功！获得 +${checkinCoins} ✦ 学院积分与 +${earnedXp} 教练经验`,
- `Check-In completato! +${checkinCoins} ✦ Crediti e +${earnedXp} XP`
+ `Check-In Complete! +${checkinCoins} Academy Credits (✦) & +${earnedXp} XP`,
+ `打卡成功！获得 +${checkinCoins} 学院学分（✦）与 +${earnedXp} 教练经验`,
+ `Check-In completato! +${checkinCoins} Crediti Accademia (✦) e +${earnedXp} XP`
  )
  );
  renderAll();
@@ -4549,9 +4633,9 @@ Diagnosi Tattica: ${note}`
  const earnedXp = addXpAndCoins(35, 50);
  showToast(
  tr(
- `Correct! Module Mastered: +35 ✦ Credits & +${earnedXp} XP`,
- `回答正确！课程已掌握：获得 +35 ✦ 学院积分与 +${earnedXp} XP`,
- `Esatto! Modulo completato: +35 ✦ Crediti e +${earnedXp} XP`
+ `Correct! Module Mastered: +35 Academy Credits (✦) & +${earnedXp} XP`,
+ `回答正确！课程已掌握：获得 +35 学院学分（✦）与 +${earnedXp} XP`,
+ `Esatto! Modulo completato: +35 Crediti Accademia (✦) e +${earnedXp} XP`
  )
  );
  } else {
@@ -4712,15 +4796,15 @@ Diagnosi Tattica: ${note}`
  }
  if (nextTier === 'pro') {
  showToast(tr(
- 'Pro Coach (€9.99/mo) Activated! Ad-Free Workspace, Unlimited Sim Credits & Unlimited Coach Lab.',
- '已开启「职业教练」（€9.99/月）！全站免赞助短片、无限推演额度且无限使用教练页。',
- 'Allenatore Pro (€9,99/mese) Attivato! Zero annunci, Simulazioni ∞ e Area Allenatore illimitata.'
+ 'Pro Coach (€9.99/mo) Activated! Ad-Free, Unlimited Sim Credits (◈ ∞) & Unlimited Coach Workbench.',
+ '已开启「职业教练」（€9.99/月）！全站免广告、无限推演额度（◈ ∞）且无限使用教练工作台。',
+ 'Allenatore Pro (€9,99/mese) Attivato! Zero clip sponsor, Crediti Sim ◈ ∞ e Studio Allenatore illimitato.'
  ));
  } else if (nextTier === 'elite') {
  showToast(tr(
- 'Elite Player (€3.99/mo) Activated! Ad-Free Workspace & Unlimited Sim Credits.',
- '已开启「精英球员」（€3.99/月）！全站免赞助短片与无限推演额度已生效。',
- 'Giocatore Elite (€3,99/mese) Attivato! Zero annunci e Simulazioni illimitate.'
+ 'Elite Player (€3.99/mo) Activated! Ad-Free & Unlimited Sim Credits (◈ ∞).',
+ '已开启「精英球员」（€3.99/月）！全站免广告与无限推演额度（◈ ∞）已生效。',
+ 'Giocatore Elite (€3,99/mese) Attivato! Zero clip sponsor e Crediti Sim ◈ ∞.'
  ));
  } else {
  showToast(tr(
@@ -4741,12 +4825,12 @@ Diagnosi Tattica: ${note}`
  if (isUnlocked) {
  state.equippedSkin = skinId;
  renderAll();
- showToast(tr(`Activated ${sName} pitch view!`, `已切换「${sName}」战术球场视图！`, `Vista campo «${sName}» attivata!`));
+ showToast(tr(`Equipped ${sName}!`, `已装备「${sName}」球场视图！`, `Vista campo «${sName}» attivata!`));
  return;
  }
 
  if (state.coins < skin.cost) {
- showToast(tr(`Need ${skin.cost} ✦ Academy Credits to unlock.`, `需要 ${skin.cost} ✦ 学院积分解锁该球场视图。`, `Servono ${skin.cost} ✦ Crediti Accademia per sbloccare.`));
+ showToast(tr(`Need ${skin.cost} Academy Credits (✦) to unlock.`, `需要 ${skin.cost} 学院学分（✦）解锁该视图。`, `Servono ${skin.cost} Crediti Accademia (✦) per sbloccare.`));
  return;
  }
 
@@ -4770,7 +4854,7 @@ Diagnosi Tattica: ${note}`
  }
 
  if (state.coins < frame.cost) {
- showToast(tr(`Need ${frame.cost} ✦ Academy Credits to unlock.`, `需要 ${frame.cost} ✦ 学院积分解锁该遥测光环。`, `Servono ${frame.cost} ✦ Crediti Accademia per sbloccare.`));
+ showToast(tr(`Need ${frame.cost} Academy Credits (✦) to unlock.`, `需要 ${frame.cost} 学院学分（✦）解锁该光环。`, `Servono ${frame.cost} Crediti Accademia (✦) per sbloccare.`));
  return;
  }
 
@@ -4795,7 +4879,7 @@ Diagnosi Tattica: ${note}`
  }
 
  if (state.coins < theme.cost) {
- showToast(tr(`Need ${theme.cost} ✦ Academy Credits to unlock this theme.`, `需要 ${theme.cost} ✦ 学院积分解锁该界面主题。`, `Servono ${theme.cost} ✦ Crediti Accademia per sbloccare questo tema.`));
+ showToast(tr(`Need ${theme.cost} Academy Credits (✦) to unlock this theme.`, `需要 ${theme.cost} 学院学分（✦）解锁该主题。`, `Servono ${theme.cost} Crediti Accademia (✦) per sbloccare questo tema.`));
  return;
  }
 
@@ -4828,6 +4912,35 @@ Diagnosi Tattica: ${note}`
  const meCoachBtn = document.getElementById('btn-me-to-coach');
  if (meCoachBtn) meCoachBtn.textContent = tr('Coach →', '教练 →', 'Allenatore →');
 
+ // Render B2B Youth Academy (ASD) & Minor 100% Zero-Sponsor-Clip Isolation Card
+ const isAsd = Boolean(state.youthAcademyMode);
+ const asdCard = document.getElementById('card-asd-isolation');
+ const asdTitle = document.getElementById('asd-card-title');
+ const asdPill = document.getElementById('asd-active-pill');
+ const asdDesc = document.getElementById('asd-card-desc');
+ const btnAsd = document.getElementById('btn-toggle-asd');
+ if (asdCard && asdTitle && asdPill && asdDesc && btnAsd) {
+ asdTitle.textContent = tr(
+ 'B2B Youth Academy (ASD) & Minor Mode',
+ 'B2B 青训学院（ASD）/ 未成年隔离模式',
+ 'Modalità ASD / Settore Giovanile'
+ );
+ asdPill.textContent = tr('100% ZERO ADS', '100% 零广告', '100% ZERO SPOT');
+ asdPill.classList.toggle('hidden', !isAsd);
+ asdDesc.textContent = tr(
+ 'Enforces 100% ad-free / zero-sponsor-clip physical isolation for youth academies (ASD) and minor trainee accounts; closed-loop Academy Credits (✦) only.',
+ '为所有青训学院（ASD）及未成年学员账号强制启用 100% 物理隔离免广告与零赞助短片保护，仅使用封闭式学院学分（✦）。',
+ 'Isolamento fisico 100% privo di clip sponsor per Scuole Calcio (ASD) e account minori; solo Crediti Accademia (✦) a circuito chiuso.'
+ );
+ btnAsd.textContent = isAsd ? tr('Active ✓', '已开启 ✓', 'Attiva ✓') : tr('Enable', '开启隔离', 'Attiva');
+ btnAsd.className = isAsd
+ ? 'px-3 py-1.5 rounded-xl font-bold text-xs border transition active:scale-95 shrink-0 bg-emeraldai border-emeraldai text-onaccent'
+ : 'px-3 py-1.5 rounded-xl font-bold text-xs border transition active:scale-95 shrink-0 bg-appbg border-emeraldai text-emeraldai';
+ asdCard.className = isAsd
+ ? 'bg-card border-2 border-emeraldai rounded-2xl p-4 space-y-2 shadow-md transition'
+ : 'bg-card border border-emeraldai/35 rounded-2xl p-4 space-y-2 transition';
+ }
+
  // Render Two-Tier Subscription Cards (Clean, No Duplicate Badges)
  const isElite = state.subscriptionTier === 'elite';
  const isPro = state.subscriptionTier === 'pro';
@@ -4849,19 +4962,19 @@ Diagnosi Tattica: ${note}`
  '€3,99 / mese <span class="text-[10.5px] font-normal text-slate-400">· €29,99/anno</span>'
  );
  document.getElementById('elite-perk-1').textContent = tr(
- 'Ad-free workspace, +40 ✦ post-match Credits',
- '全站免赞助短片，赛后 +40 ✦ 学院积分',
- 'Zero annunci, +40 ✦ Crediti post-gara'
+ 'Ad-free workspace (+40 ✦ Academy Credits credited instantly)',
+ '全站免赞助短片，赛后 +40 ✦ 学院学分直接到账',
+ 'Zero clip sponsor (+40 ✦ Crediti Accademia immediati)'
  );
  document.getElementById('elite-perk-2').textContent = tr(
- 'Unlimited Sim Credits + 2× Academy Check-in (+80 ✦ & 2× XP)',
- '无限推演额度 + 学院打卡双倍 (+80 ✦ & 2× XP)',
- 'Simulazioni illimitate + Check-in 2× (+80 ✦ & 2× XP)'
+ 'Unlimited Sim Credits (◈ ∞) + 2× check-in (+80 ✦ & 2× XP)',
+ '无限推演额度（◈ ∞）+ 学院打卡双倍 (+80 ✦ & 2× XP)',
+ 'Crediti Sim ∞ (◈) + Check-In 2× (+80 ✦ & 2× XP)'
  );
  document.getElementById('elite-perk-3').textContent = tr(
- 'Coach tab: 1 run per day',
- '教练页每日限用 1 次',
- 'Area Allenatore: 1 volta al giorno'
+ 'Coach Workbench: 1 run per day',
+ '教练工作台每日限用 1 次',
+ 'Studio Allenatore: 1 sessione al giorno'
  );
  const btnElite = document.getElementById('btn-plan-elite');
  btnElite.textContent = isElite ? tr('Active ✓', '已开通 ✓', 'Attivo ✓') : tr('Subscribe', '开通', 'Attiva');
@@ -4884,17 +4997,17 @@ Diagnosi Tattica: ${note}`
  document.getElementById('pro-perk-1').textContent = tr(
  'All Elite Player benefits included',
  '包含「精英球员」全部权益',
- 'Tutti i vantaggi Giocatore Elite'
+ 'Tutti i vantaggi Giocatore Elite inclusi'
  );
  document.getElementById('pro-perk-2').textContent = tr(
- 'Unlimited Coach Lab (2D sims & Monte Carlo)',
- '无限使用教练页（2D 推演与蒙特卡洛）',
- 'Area Allenatore illimitata (Sim 2D & Monte Carlo)'
+ 'Unlimited Coach Workbench (2D sims & 4,000× Monte Carlo)',
+ '无限使用教练工作台（2D 推演与 4,000× 蒙特卡洛）',
+ 'Studio Allenatore illimitato (Sim 2D & Monte Carlo 4.000×)'
  );
  document.getElementById('pro-perk-3').textContent = tr(
- 'Unlimited scouting profiles & brief exports',
- '无限对手档案与战前简报导出',
- 'Profili scouting e report senza limiti'
+ 'Unlimited scouting profiles & quantitative brief exports',
+ '无限对手档案与定量战术简报导出',
+ 'Profili scouting e report quantitativi senza limiti'
  );
  const btnPro = document.getElementById('btn-plan-pro');
  btnPro.textContent = isPro ? tr('Active ✓', '已开通 ✓', 'Attivo ✓') : tr('Subscribe', '开通', 'Attiva');
@@ -4908,7 +5021,7 @@ Diagnosi Tattica: ${note}`
  document.getElementById('diy-skins-heading').textContent = t.diySkinsHeading;
  document.getElementById('diy-frames-heading').textContent = t.diyFramesHeading;
  const themesHeading = document.getElementById('diy-themes-heading');
- if (themesHeading) themesHeading.textContent = tr('Interface Visual Themes', '界面视觉主题', 'Temi Visivi Interfaccia');
+ if (themesHeading) themesHeading.textContent = tr('League UI Themes', '联赛创意主题', 'Temi Interfaccia Lega');
  const resetBtn = document.getElementById('btn-reset-demo');
  if (resetBtn) {
  resetBtn.textContent = tr('↺ Reset Demo Data', '↺ 重置演示数据', '↺ Ripristina Dati Demo');
@@ -5148,15 +5261,15 @@ Diagnosi Tattica: ${note}`
  const chosenName = getTeamName(chosenTeam);
  const objText = diffProf.tier === 'favorite'
  ? tr(
- `🎯 ★☆☆ Control Drill: Win by 2+ goals with ${chosenName} (+35✦)`,
- `🎯 ★☆☆ 控场演练：率 ${chosenName} 净胜 ≥2 球额外 +35✦`,
- `🎯 ★☆☆ Controllo: Vinci con 2+ gol (${chosenName}) per +35✦`
+ `🎯 ★☆☆ Control Drill: Win by 2+ goals with ${chosenName} (+35 ✦)`,
+ `🎯 ★☆☆ 控场演练：率 ${chosenName} 净胜 ≥2 球额外 +35 ✦`,
+ `🎯 ★☆☆ Controllo: Vinci con 2+ gol (${chosenName}) per +35 ✦`
  )
  : diffProf.tier === 'underdog'
  ? tr(
- `🎯 ★★★ Master Challenge: Outplay rival with ${chosenName} (Draw +45✦)`,
- `🎯 ★★★ 逆袭挑战：率 ${chosenName} 以弱胜强（逼平亦得 +45✦）`,
- `🎯 ★★★ Sfida Avanzata: Supera il rivale con ${chosenName} (Pari +45✦)`
+ `🎯 ★★★ Master Challenge: Outplay rival with ${chosenName} (Draw +45 ✦)`,
+ `🎯 ★★★ 逆袭挑战：率 ${chosenName} 以弱胜强（逼平亦得 +45 ✦）`,
+ `🎯 ★★★ Sfida Avanzata: Supera il rivale con ${chosenName} (Pari +45 ✦)`
  )
  : tr(
  `🎯 ★★☆ Tactical Goal: Lead ${chosenName} (${sideLabel}) to WIN`,
@@ -5737,7 +5850,7 @@ Diagnosi Tattica: ${note}`
  const actualXp = addXpAndCoins(finalCoins, finalBaseXp);
 
  const favNoteHtml = (diff.tier === 'favorite' && userWon && goalDiff === 1)
- ? `<div class="text-[10px] text-amber-300/90 pt-0.5">ℹ️ ${tr('Won by 1 goal in ★☆☆ Control Drill (win by 2+ goals for +35 ✦ Mastery Bonus).', '在 ★☆☆ 控场演练中净胜 1 球，净胜 ≥2 球可额外解锁 +35 ✦ 统治完胜积分。', 'Vittoria di misura nel livello ★☆☆ Controllo (con 2+ gol di scarto ottieni +35 ✦ extra).')}</div>`
+ ? `<div class="text-[10px] text-amber-300/90 pt-0.5">ℹ️ ${tr('Won by 1 goal in ★☆☆ Control Drill (win by 2+ goals for +35 ✦ Mastery Bonus).', '在 ★☆☆ 控场演练中净胜 1 球，净胜 ≥2 球可额外解锁 +35 ✦ 统治完胜奖。', 'Vittoria di misura nel livello ★☆☆ Controllo (con 2+ gol di scarto ottieni +35 ✦ extra).')}</div>`
  : '';
 
  dynamicBox.innerHTML = `
@@ -5747,7 +5860,7 @@ Diagnosi Tattica: ${note}`
  <span>${tr('Pre-Match Win%', '赛前胜率', 'Prob. Pre-Gara')}: ${preWinProb.toFixed(1)}%</span>
  </div>
  <div class="flex justify-between items-center">
- <span class="text-slate-200 font-semibold">${isUnderdogDraw ? tr('★★★ Master Tactical Draw Bonus', '★★★ 逆袭逼平教学奖', '★★★ Premio Pareggio Avanzato') : tr('Tactical Drill Completion Reward', '战术演练通关奖励', 'Premio Completamento Tattico')}</span>
+ <span class="text-slate-200 font-semibold">${isUnderdogDraw ? tr('★★★ Master Tactical Draw Bonus', '★★★ 逆袭逼平教学奖', '★★★ Premio Pareggio Avanzato') : tr('Tactical Drill Completion Reward', '战术演练通关学分', 'Premio Completamento Tattico')}</span>
  <span class="font-mono font-extrabold text-emeraldai">+${baseCoins} ✦</span>
  </div>
  ${dominantCoins > 0 ? `
@@ -5757,7 +5870,7 @@ Diagnosi Tattica: ${note}`
  </div>
  ` : ''}
  <div class="flex justify-between items-center">
- <span class="text-gold font-semibold">${tr(`Strategy Diversity (${distinctCount} tactics)`, `策略多样性奖励（${distinctCount}种战术）`, `Bonus Varietà Tattica (${distinctCount} tattiche)`)}</span>
+ <span class="text-gold font-semibold">${tr(`Strategy Diversity (${distinctCount} tactics)`, `策略多样性学分（${distinctCount}种战术）`, `Bonus Varietà Tattica (${distinctCount} tattiche)`)}</span>
  <span class="font-mono font-extrabold text-gold">+${diversityCoins} ✦</span>
  </div>
  ${classicExtraCoins > 0 ? `
@@ -5850,6 +5963,24 @@ Diagnosi Tattica: ${note}`
  const box = document.getElementById('scout-bonus-box');
  const sim = state.sim;
 
+ if (state.youthAcademyMode) {
+ if (!sim.scoutBonusClaimed) {
+ sim.scoutBonusClaimed = true;
+ state.coins += 40;
+ renderHeaderResources();
+ }
+ box.innerHTML = `
+ <div class="flex items-center justify-between gap-2">
+ <div>
+ <div class="text-xs font-extrabold text-emeraldai">🛡️ ${tr('B2B Youth Academy (ASD) • 100% Zero Sponsor Clips', 'B2B 青训学院（ASD）• 100% 零赞助短片隔离', 'Modalità ASD / Minori • 100% Zero Clip Sponsor')}</div>
+ <div class="text-[10px] text-slate-300 mt-0.5">${tr('Physical ad isolation enforced — +40 Academy Credits (✦) credited automatically.', '已启用未成年/青训物理免广告隔离 — 赛后 +40 学院学分（✦）已直接入账。', 'Isolamento pubblicitario attivo — +40 Crediti Accademia (✦) accreditati automaticamente.')}</div>
+ </div>
+ <span class="px-2.5 py-1 rounded-lg bg-emeraldai text-onaccent font-mono text-xs font-extrabold shrink-0">+40 ✦</span>
+ </div>
+ `;
+ return;
+ }
+
  if (isPaidSubscriber()) {
  if (!sim.scoutBonusClaimed) {
  sim.scoutBonusClaimed = true;
@@ -5860,8 +5991,8 @@ Diagnosi Tattica: ${note}`
  box.innerHTML = `
  <div class="flex items-center justify-between gap-2">
  <div>
- <div class="text-xs font-extrabold text-gold">★ ${tierName} • ${tr('Instant Ad-Free Credits!', '免赞助短片积分已直接到账！', 'Crediti Zero Annunci Accreditati!')}</div>
- <div class="text-[10px] text-slate-300 mt-0.5">${tr('Ad-free workspace — +40 ✦ Academy Credits added automatically.', '付费会员免看赞助短片，赛后 +40 ✦ 学院积分已自动入账。', 'Zero annunci — +40 ✦ Crediti Accademia accreditati automaticamente.')}</div>
+ <div class="text-xs font-extrabold text-gold">★ ${tierName} • ${tr('Instant Ad-Free Academy Credits!', '免赞助短片学分已直接到账！', 'Bonus Zero Clip Accreditato!')}</div>
+ <div class="text-[10px] text-slate-300 mt-0.5">${tr('No sponsor clips — +40 Academy Credits (✦) credited automatically.', '付费会员免看赞助短片，赛后 +40 学院学分（✦）已自动入账。', 'Nessuna clip sponsor — +40 Crediti Accademia (✦) accreditati automaticamente.')}</div>
  </div>
  <span class="px-2.5 py-1 rounded-lg bg-gold text-onaccent font-mono text-xs font-extrabold shrink-0">+40 ✦</span>
  </div>
@@ -5872,7 +6003,7 @@ Diagnosi Tattica: ${note}`
  if (sim.scoutBonusClaimed) {
  box.innerHTML = `
  <div class="text-center py-1 text-xs font-extrabold text-emeraldai">
- ✓ ${tr('+40 ✦ Academy Credits Credited!', '已成功领取 +40 ✦ 学院积分！', '+40 ✦ Crediti Accademia Accreditati!')}
+ ✓ ${tr('+40 Academy Credits (✦) Credited!', '已成功领取 +40 学院学分（✦）！', '+40 Crediti Accademia (✦) Accreditati!')}
  </div>
  `;
  return;
@@ -5880,39 +6011,39 @@ Diagnosi Tattica: ${note}`
 
  box.innerHTML = `
  <div class="text-[11px] font-bold text-cyanai mb-2">
- 📡 ${tr('Post-Match Academy Credits (+40 ✦)', '赛后学院积分补给 (+40 ✦)', 'Crediti Accademia Post-Gara (+40 ✦)')}
+ 📡 ${tr('Post-Match Study Credit (+40 ✦ · Adult-Only 18+)', '赛后学分补给 (+40 ✦ · 仅限成人 18+)', 'Crediti Post-Partita (+40 ✦ · Solo Adulti 18+)')}
  </div>
  <div id="scout-action-btns" class="space-y-1.5">
  <button onclick="watchSimulatedScoutAd()" class="w-full py-2.5 px-3 rounded-xl bg-cyanai/15 hover:bg-cyanai/25 border border-cyanai/45 text-cyanai font-extrabold text-xs transition active:scale-95">
- ▶ ${tr('Watch Sponsor Clip (+40 ✦)', '观看赞助短片领取 (+40 ✦)', 'Guarda Clip Sponsor (+40 ✦)')}
+ 🎬 ${tr('Voluntary Adult Sponsor Clip (18+) · +40 ✦', '自愿观看成人赞助短片 (18+) 领 +40 ✦', 'Clip Sponsor Volontaria (18+) · +40 ✦')}
  </button>
  <div class="text-[9.5px] text-slate-400 text-center">
- ${tr('Elite Player & Pro Coach members receive +40 ✦ instantly without sponsor clips.', '「精英球员」与「职业教练」会员免看赞助短片，学院积分直接到账。', 'Giocatore Elite e Allenatore Pro ricevono +40 ✦ subito senza annunci.')}
+ ${tr('100% disabled on B2B Youth Academy (ASD) & minor accounts. Elite/Pro members receive +40 ✦ instantly.', 'B2B 青训学院（ASD）及未成年账号默认 100% 物理禁用；精英/职业会员免短片直接到账 +40 ✦。', 'Disattivata al 100% per Scuole Calcio (ASD) e minori. Piani Elite/Pro ricevono +40 ✦ subito.')}
  </div>
  </div>
  `;
  }
 
  function watchSimulatedScoutAd() {
- if (state.sim.scoutBonusClaimed) return;
+ if (state.youthAcademyMode || state.sim.scoutBonusClaimed) return;
  const btnsEl = document.getElementById('scout-action-btns');
  if (!btnsEl) return;
 
  btnsEl.innerHTML = `
  <div class="py-2.5 px-3 rounded-xl bg-appbg border border-cyanai/40 text-center">
  <div class="text-[11px] font-mono text-cyanai animate-pulse">
- ${tr('Playing Sponsor Clip (2s)...', '正在播放赞助短片 (2秒)...', 'Riproduzione clip sponsor (2s)...')}
+ ${tr('Playing Voluntary Adult Sponsor Clip (18+, 2s)...', '正在播放自愿成人赞助短片 (18+，2秒)...', 'Riproduzione Clip Sponsor Volontaria 18+ (2s)...')}
  </div>
  </div>
  `;
 
  setTimeout(() => {
- if (!state.sim.scoutBonusClaimed) {
+ if (!state.sim.scoutBonusClaimed && !state.youthAcademyMode) {
  state.sim.scoutBonusClaimed = true;
  state.coins += 40;
  renderHeaderResources();
  renderPostMatchScoutBox();
- showToast(tr('Sponsor Clip Complete: +40 ✦ Credits Added!', '赞助短片播放完毕：+40 ✦ 学院积分已入账！', 'Clip sponsor completata: +40 ✦ Crediti accreditati!'));
+ showToast(tr('Sponsor Clip Complete: +40 Academy Credits (✦) Credited!', '赞助短片播放完毕：+40 学院学分（✦）已入账！', 'Clip completata: +40 Crediti Accademia (✦) accreditati!'));
  }
  }, 1800);
  }
@@ -6358,9 +6489,25 @@ Diagnosi Tattica: ${note}`
  window.onload = function () {
  initLeagueStandings();
  loadState();
+ let initialView = null;
  try {
- const urlLang = new URLSearchParams(window.location.search).get('lang');
- if (urlLang && ['cn', 'it', 'en'].includes(urlLang)) state.lang = urlLang;
+ const urlParams = new URLSearchParams(window.location.search);
+ const rawLang = (urlParams.get('lang') || '').toLowerCase();
+ const langAlias = (rawLang === 'zh' || rawLang === 'zh-cn') ? 'cn' : rawLang;
+ if (['cn', 'it', 'en'].includes(langAlias)) state.lang = langAlias;
+
+ const rawAsd = (urlParams.get('asd') || urlParams.get('youth') || '').toLowerCase();
+ if (['1', 'true', 'on', 'yes'].includes(rawAsd)) state.youthAcademyMode = true;
+
+ const rawView = (urlParams.get('view') || urlParams.get('tab') || '').toLowerCase();
+ const viewMap = {
+ sim: 'sim', matches: 'sim', partite: 'sim',
+ league: 'league', lega: 'league',
+ coach: 'coach', studio: 'coach', allenatore: 'coach', workbench: 'coach',
+ academy: 'academy', accademia: 'academy',
+ club: 'club', profile: 'club', profilo: 'club', me: 'club'
+ };
+ if (viewMap[rawView]) initialView = viewMap[rawView];
  } catch (e) {}
  applyAppTheme(state.equippedTheme || 'calcio');
  const nameIn = document.getElementById('input-club-name');
@@ -6369,16 +6516,11 @@ Diagnosi Tattica: ${note}`
  if (codeIn) codeIn.value = state.customClub.code;
  loadCalibratedEuropeParams();
  loadXtMarkovGrid();
+ if (initialView) {
+ switchMainTab(initialView);
+ } else {
  renderAll();
- try {
- const urlParams = new URLSearchParams(window.location.search);
- const urlView = urlParams.get('view');
- if (urlView && ['sim', 'league', 'coach', 'academy', 'club'].includes(urlView)) {
- switchMainTab(urlView);
- } else if (urlParams.get('mimit') === '1') {
- switchMainTab('coach');
  }
- } catch (e) {}
  };
  </script>
 </body>
