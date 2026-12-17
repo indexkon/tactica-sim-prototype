@@ -221,6 +221,88 @@ def test_fastapi_pan_european_endpoints():
     r_bad = client.post("/predict", json={"home_team": "TOR", "away_team": "TOR"})
     assert r_bad.status_code == 400
 
+    # Coupled Spatial xT -> Dixon-Coles prediction + Laplace 95% CI propagation
+    r_cpl = client.post(
+        "/predict",
+        json={"home_team": "AMB", "away_team": "MIL", "tactic_h": "highPress", "tactic_a": "catenaccio"},
+    )
+    assert r_cpl.status_code == 200
+    body_cpl = r_cpl.json()
+    assert body_cpl["tacticCoupling"]["source"] == "spatial_markov_xt"
+    assert body_cpl["tacticCoupling"]["homeTactic"] == "highPress"
+    lo_h, hi_h = body_cpl["uncertainty"]["lambda_h_ci95"]
+    assert 0.0 < lo_h < body_cpl["xG_H"] < hi_h
+    assert "x-inference-ms" in r_cpl.headers
+
     r_xt = client.get("/xt-grid", params={"tactic": "wingOverload"})
     assert r_xt.status_code == 200
-    assert len(r_xt.json()["grid"]) == 8 and len(r_xt.json()["grid"][0]) == 12
+    body_xt = r_xt.json()
+    assert len(body_xt["grid"]) == 8 and len(body_xt["grid"][0]) == 12
+    assert body_xt["calibrationMode"] == "cleanroom_parametric_prior"
+    assert body_xt["coupling"]["attackLambdaMult"] > 1.0
+
+
+def test_big5_json_includes_laplace_ci_for_all_119_clubs():
+    eu_json = json.loads((REPO_ROOT / "calibrated_europe_params.json").read_text(encoding="utf-8"))
+    club_count = 0
+    for lg_id in LEAGUE_META:
+        teams = eu_json["leagues"][lg_id]["teams"]
+        for code, entry in teams.items():
+            club_count += 1
+            assert "alphaCI95" in entry and 0.05 < entry["alphaCI95"] < 1.2, f"Invalid alphaCI95 for {lg_id}/{code}"
+            assert "betaCI95" in entry and 0.05 < entry["betaCI95"] < 1.2, f"Invalid betaCI95 for {lg_id}/{code}"
+    assert club_count == 119
+
+
+def test_live_ablation_execution_on_serie_a():
+    from tactica_bayes_dc_engine import run_ablation_study
+
+    df, _ = load_default_dataset()
+    df["League"] = "calcio"
+    rows = run_ablation_study(df, xi=0.0020, prior_var=0.25, refit_step_days=28)
+    assert len(rows) == 4
+    assert [r["key"] for r in rows] == ["static_poisson", "dc_mle", "dc_time_decay", "bayes_dc_full"]
+    assert rows[-1]["RPS"] < rows[0]["RPS"]
+    assert rows[-1]["ECE"] < rows[0]["ECE"]
+
+
+def test_xt_tactical_coupling_and_empirical_event_stream_fit():
+    art = json.loads((REPO_ROOT / "xt_markov_grid.json").read_text(encoding="utf-8"))
+    assert art["calibrationMode"] == "cleanroom_parametric_prior"
+    cpl = art["tacticalCoupling"]
+    assert math.isclose(cpl["balanced"]["attackLambdaMult"], 1.0, abs_tol=1e-6)
+    assert cpl["highPress"]["attackLambdaMult"] > 1.15
+    assert cpl["wingOverload"]["deltaFlankPct"] > 10.0
+    assert cpl["catenaccio"]["defenseExposureMult"] < 0.80
+
+    # Verify empirical event-stream Empirical Bayes updating converges smoothly
+    sample_events = pd.DataFrame([
+        {"x_start": 88.0, "y_start": 34.0, "x_end": 96.0, "y_end": 34.0, "action_type": "pass", "outcome": "complete", "is_goal": 0},
+        {"x_start": 96.0, "y_start": 34.0, "x_end": 105.0, "y_end": 34.0, "action_type": "shot", "outcome": "complete", "is_goal": 1},
+        {"x_start": 82.0, "y_start": 10.0, "x_end": 98.0, "y_end": 32.0, "action_type": "pass", "outcome": "complete", "is_goal": 0},
+        {"x_start": 50.0, "y_start": 34.0, "x_end": 75.0, "y_end": 28.0, "action_type": "pass", "outcome": "incomplete", "is_goal": 0},
+    ])
+    sol_ev = solve_expected_threat("balanced", events_df=sample_events)
+    assert sol_ev["calibrationMode"] == "empirical_event_stream"
+    assert sol_ev["eventsFitted"] == 4
+    assert 0.0 < sol_ev["convergence"]["spectralRadius"] < 1.0
+    assert sol_ev["convergence"]["analyticalMaxDiff"] < 1e-7
+
+
+def test_pwa_offline_assets_and_frontend_security_integrity():
+    manifest_path = REPO_ROOT / "manifest.webmanifest"
+    assert manifest_path.exists()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["display"] == "standalone"
+    assert manifest["start_url"] == "./"
+    for icon in manifest["icons"]:
+        assert (REPO_ROOT / icon["src"]).exists(), f"Missing PWA icon: {icon['src']}"
+
+    for req_file in ["sw.js", "assets/styles.css", "Dockerfile", "docker-compose.yml", "DATA_PROVENANCE.md", "favicon.svg", "favicon.ico"]:
+        assert (REPO_ROOT / req_file).exists(), f"Missing required deployment asset: {req_file}"
+
+    html = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+    assert "cdn.tailwindcss.com" not in html, "Production index.html must use compiled assets/styles.css, not dev Tailwind CDN"
+    for tok in ["assets/styles.css", "manifest.webmanifest", "escapeHtml", "printVisualCoachBrief", "probeAndSyncFastApi", "getXtCoupling", "mulberry32"]:
+        assert tok in html, f"Missing production/security frontend token: {tok}"
+

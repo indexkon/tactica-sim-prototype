@@ -32,11 +32,12 @@ import pandas as pd
 from scipy.special import gammaln
 
 from tactica_bayes_dc_engine import (
+    DEFAULT_EUROPE_JSON,
     LEAGUE_META,
     REFERENCE_BIG5_ABLATION,
     StaticPoissonBaseline,
     TimeDecayedBayesDixonColes,
-    dixon_coles_tau_vectorized,
+    compute_laplace_posterior_se,
     expected_calibration_error,
     load_default_dataset,
     load_europe_big5_dataset,
@@ -44,6 +45,7 @@ from tactica_bayes_dc_engine import (
     ranked_probability_score,
     multiclass_log_loss,
     brier_score,
+    run_ablation_study,
 )
 from tactica_xt_engine import build_full_xt_artifact
 
@@ -118,80 +120,24 @@ def compute_reliability_bins(preds: np.ndarray, obs: np.ndarray, n_bins: int = 1
     return np.array(bin_pred), np.array(bin_obs), np.array(bin_cnt), float(ece)
 
 
-def compute_laplace_posterior_se(
-    df: pd.DataFrame,
-    model: TimeDecayedBayesDixonColes,
-) -> Dict[str, Dict[str, float]]:
-    """Computes Laplace approximation posterior standard errors via Observed Fisher Information."""
-    n_teams = len(model.teams)
-    h_idx = df["HomeTeam"].map(model.team_to_idx).to_numpy(dtype=np.int64)
-    a_idx = df["AwayTeam"].map(model.team_to_idx).to_numpy(dtype=np.int64)
-    hg = df["FTHG"].to_numpy(dtype=np.int64)
-    ag = df["FTAG"].to_numpy(dtype=np.int64)
-
-    ref_date = df["Date"].max()
-    delta_days = np.maximum(0.0, (ref_date - df["Date"]).dt.days.to_numpy(dtype=np.float64))
-    weights = np.exp(-model.xi * delta_days)
-    weights = weights * (len(weights) / max(np.sum(weights), 1e-9))
-
-    log_fact_hg = gammaln(hg + 1)
-    log_fact_ag = gammaln(ag + 1)
-    inv_two_var = 1.0 / (2.0 * model.prior_var)
-
-    def nlp(params: np.ndarray) -> float:
-        alpha = params[:n_teams]
-        beta = params[n_teams : 2 * n_teams]
-        mu = params[2 * n_teams]
-        gamma = params[2 * n_teams + 1]
-        rho = params[2 * n_teams + 2]
-        alpha_c = alpha - np.mean(alpha)
-        log_lam_h = np.clip(mu + alpha_c[h_idx] + beta[a_idx] + gamma, -3.0, 2.5)
-        log_lam_a = np.clip(mu + alpha_c[a_idx] + beta[h_idx], -3.0, 2.5)
-        lam_h = np.exp(log_lam_h)
-        lam_a = np.exp(log_lam_a)
-        tau = dixon_coles_tau_vectorized(hg, ag, lam_h, lam_a, rho)
-        ll = hg * log_lam_h - lam_h - log_fact_hg + ag * log_lam_a - lam_a - log_fact_ag + np.log(tau)
-        return (
-            -float(np.sum(weights * ll))
-            + inv_two_var * float(np.sum(alpha_c ** 2) + np.sum(beta ** 2))
-            + 50.0 * float(np.mean(alpha) ** 2)
-        )
-
-    theta = np.concatenate([model.attack, model.defense, [model.mu, model.home_adv, model.rho]])
-    dim = len(theta)
-    eps = 1e-4
-    H = np.zeros((dim, dim), dtype=np.float64)
-    f0 = nlp(theta)
-    for i in range(dim):
-        ei = np.zeros(dim)
-        ei[i] = eps
-        H[i, i] = (nlp(theta + ei) - 2.0 * f0 + nlp(theta - ei)) / (eps ** 2)
-        for j in range(i + 1, dim):
-            ej = np.zeros(dim)
-            ej[j] = eps
-            v = (nlp(theta + ei + ej) - nlp(theta + ei - ej) - nlp(theta - ei + ej) + nlp(theta - ei - ej)) / (4.0 * eps * eps)
-            H[i, j] = v
-            H[j, i] = v
-
-    cov = np.linalg.inv(H)
-    se = np.sqrt(np.maximum(np.diag(cov), 1e-12))
-
-    team_ci: Dict[str, Dict[str, float]] = {}
-    for idx, code in enumerate(model.teams):
-        cnt = int(((df["HomeTeam"] == code) | (df["AwayTeam"] == code)).sum())
-        team_ci[code] = {
-            "alpha": float(model.attack[idx]),
-            "alpha_se": float(se[idx]),
-            "alpha_ci95": float(1.96 * se[idx]),
-            "beta": float(model.defense[idx]),
-            "beta_se": float(se[n_teams + idx]),
-            "beta_ci95": float(1.96 * se[n_teams + idx]),
-            "matches": cnt,
-        }
-    return team_ci
+def load_or_compute_ablation(df_big5: pd.DataFrame) -> list:
+    """Loads live-computed ablationStudy from calibrated_europe_params.json or computes it live."""
+    eu_path = ROOT / DEFAULT_EUROPE_JSON
+    if eu_path.exists():
+        try:
+            payload = json.loads(eu_path.read_text(encoding="utf-8"))
+            if isinstance(payload.get("ablationStudy"), list) and len(payload["ablationStudy"]) == 4:
+                return payload["ablationStudy"]
+        except Exception:
+            pass
+    return run_ablation_study(df_big5) if len(df_big5) > 0 else REFERENCE_BIG5_ABLATION
 
 
-def plot_europe_big5_diagnostics(rec_all: pd.DataFrame, out_path: Path) -> Dict[str, float]:
+def plot_europe_big5_diagnostics(
+    rec_all: pd.DataFrame,
+    out_path: Path,
+    ablation_rows: list | None = None,
+) -> Dict[str, float]:
     """Generates Pan-European Big-5 Calibration Curve + League-by-League RPS & Ablation figure."""
     obs_all = np.concatenate([rec_all["y_H"].values, rec_all["y_D"].values, rec_all["y_A"].values])
     pred_b = np.concatenate([rec_all["b_H"].values, rec_all["b_D"].values, rec_all["b_A"].values])
@@ -220,8 +166,8 @@ def plot_europe_big5_diagnostics(rec_all: pd.DataFrame, out_path: Path) -> Dict[
     ax.grid(True, linestyle=":", alpha=0.55, color="#CBD5E1")
     ax.legend(loc="upper left", fontsize=8.1, frameon=True, facecolor="#FFFFFF", edgecolor="#E2E8F0")
 
-    # Add 4-step ablation box neatly in lower right of Panel A
-    ab = REFERENCE_BIG5_ABLATION
+    # Add 4-step ablation box neatly in lower right of Panel A (loaded dynamically)
+    ab = ablation_rows if ablation_rows and len(ablation_rows) == 4 else REFERENCE_BIG5_ABLATION
     ab_text = (
         "4-Step Big-5 Ablation (n = 3,504 OOS)\n"
         f"1. Static Poisson : RPS {ab[0]['RPS']:.5f} | ECE {ab[0]['ECE']:.4f}\n"
@@ -402,7 +348,8 @@ def main():
             rec_frames.append(rec_lg)
     rec_all = pd.concat(rec_frames, ignore_index=True)
 
-    stats = plot_europe_big5_diagnostics(rec_all, ASSETS_DIR / "europe_big5_backtest_diagnostics.png")
+    ablation_rows = load_or_compute_ablation(df_big5)
+    stats = plot_europe_big5_diagnostics(rec_all, ASSETS_DIR / "europe_big5_backtest_diagnostics.png", ablation_rows=ablation_rows)
 
     df_sa, _ = load_default_dataset()
     sa_model = TimeDecayedBayesDixonColes(xi=0.0020, prior_var=0.25).fit(df_sa)

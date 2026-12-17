@@ -367,21 +367,38 @@ class TimeDecayedBayesDixonColes:
         log_fact_ag = gammaln(ag + 1)
         inv_two_var = 1.0 / (2.0 * self.prior_var)
 
-        def neg_log_posterior(params: np.ndarray) -> float:
+        m00 = (hg == 0) & (ag == 0)
+        m10 = (hg == 1) & (ag == 0)
+        m01 = (hg == 0) & (ag == 1)
+        m11 = (hg == 1) & (ag == 1)
+        inv_var = 1.0 / self.prior_var
+
+        def neg_log_posterior_and_grad(params: np.ndarray) -> Tuple[float, np.ndarray]:
             alpha = params[:n_teams]
             beta = params[n_teams : 2 * n_teams]
             mu = params[2 * n_teams]
             gamma = params[2 * n_teams + 1]
             rho = params[2 * n_teams + 2]
 
-            alpha_c = alpha - np.mean(alpha)
+            alpha_mean = float(np.mean(alpha))
+            alpha_c = alpha - alpha_mean
 
-            log_lam_h = np.clip(mu + alpha_c[h_idx] + beta[a_idx] + gamma, -3.0, 2.5)
-            log_lam_a = np.clip(mu + alpha_c[a_idx] + beta[h_idx], -3.0, 2.5)
+            raw_eta_h = mu + alpha_c[h_idx] + beta[a_idx] + gamma
+            raw_eta_a = mu + alpha_c[a_idx] + beta[h_idx]
+            mask_h = (raw_eta_h > -3.0) & (raw_eta_h < 2.5)
+            mask_a = (raw_eta_a > -3.0) & (raw_eta_a < 2.5)
+            log_lam_h = np.clip(raw_eta_h, -3.0, 2.5)
+            log_lam_a = np.clip(raw_eta_a, -3.0, 2.5)
             lam_h = np.exp(log_lam_h)
             lam_a = np.exp(log_lam_a)
 
-            tau = dixon_coles_tau_vectorized(hg, ag, lam_h, lam_a, rho)
+            tau_raw = np.ones_like(lam_h, dtype=np.float64)
+            tau_raw[m00] = 1.0 - lam_h[m00] * lam_a[m00] * rho
+            tau_raw[m10] = 1.0 + lam_a[m10] * rho
+            tau_raw[m01] = 1.0 + lam_h[m01] * rho
+            tau_raw[m11] = 1.0 - rho
+            tau = np.clip(tau_raw, 1e-9, None)
+            tau_active = tau_raw > 1e-9
 
             ll = (
                 hg * log_lam_h - lam_h - log_fact_hg
@@ -389,10 +406,59 @@ class TimeDecayedBayesDixonColes:
                 + np.log(tau)
             )
             weighted_nll = -float(np.sum(weights * ll))
-
             eb_penalty = inv_two_var * float(np.sum(alpha_c ** 2) + np.sum(beta ** 2))
-            center_penalty = 50.0 * float(np.mean(alpha) ** 2)
-            return weighted_nll + eb_penalty + center_penalty
+            center_penalty = 50.0 * (alpha_mean ** 2)
+            loss = weighted_nll + eb_penalty + center_penalty
+
+            # Analytical derivatives of log(tau) wrt (eta_h, eta_a, rho)
+            dlogtau_dh = np.zeros_like(lam_h)
+            dlogtau_da = np.zeros_like(lam_a)
+            dlogtau_drho = np.zeros_like(lam_h)
+
+            c00 = m00 & tau_active
+            c10 = m10 & tau_active
+            c01 = m01 & tau_active
+            c11 = m11 & tau_active
+
+            if np.any(c00):
+                prod00 = lam_h[c00] * lam_a[c00]
+                dlogtau_dh[c00] = (-prod00 * rho) / tau[c00]
+                dlogtau_da[c00] = (-prod00 * rho) / tau[c00]
+                dlogtau_drho[c00] = (-prod00) / tau[c00]
+            if np.any(c10):
+                dlogtau_da[c10] = (lam_a[c10] * rho) / tau[c10]
+                dlogtau_drho[c10] = lam_a[c10] / tau[c10]
+            if np.any(c01):
+                dlogtau_dh[c01] = (lam_h[c01] * rho) / tau[c01]
+                dlogtau_drho[c01] = lam_h[c01] / tau[c01]
+            if np.any(c11):
+                dlogtau_drho[c11] = -1.0 / tau[c11]
+
+            g_eta_h = np.where(mask_h, -weights * (hg - lam_h + dlogtau_dh), 0.0)
+            g_eta_a = np.where(mask_a, -weights * (ag - lam_a + dlogtau_da), 0.0)
+
+            g_alpha_c = (
+                np.bincount(h_idx, weights=g_eta_h, minlength=n_teams)
+                + np.bincount(a_idx, weights=g_eta_a, minlength=n_teams)
+                + inv_var * alpha_c
+            )
+            g_alpha = g_alpha_c - np.mean(g_alpha_c) + (100.0 / n_teams) * alpha_mean
+            g_beta = (
+                np.bincount(a_idx, weights=g_eta_h, minlength=n_teams)
+                + np.bincount(h_idx, weights=g_eta_a, minlength=n_teams)
+                + inv_var * beta
+            )
+            g_mu = float(np.sum(g_eta_h) + np.sum(g_eta_a))
+            g_gamma = float(np.sum(g_eta_h))
+            g_rho = -float(np.sum(weights * dlogtau_drho))
+
+            grad = np.empty_like(params)
+            grad[:n_teams] = g_alpha
+            grad[n_teams : 2 * n_teams] = g_beta
+            grad[2 * n_teams] = g_mu
+            grad[2 * n_teams + 1] = g_gamma
+            grad[2 * n_teams + 2] = g_rho
+            return loss, grad
 
         x0 = np.zeros(2 * n_teams + 3, dtype=np.float64)
         x0[2 * n_teams] = math.log(max(float(df["FTAG"].mean()), 0.5))
@@ -405,7 +471,14 @@ class TimeDecayedBayesDixonColes:
             + [(-1.0, 1.5), (-0.5, 0.8), (-0.18, 0.05)]
         )
 
-        res = minimize(neg_log_posterior, x0, method="L-BFGS-B", bounds=bounds, options={"maxiter": 250})
+        res = minimize(
+            neg_log_posterior_and_grad,
+            x0,
+            method="L-BFGS-B",
+            jac=True,
+            bounds=bounds,
+            options={"maxiter": 250},
+        )
         opt = res.x
         raw_alpha = opt[:n_teams]
         self.attack = raw_alpha - np.mean(raw_alpha)
@@ -433,6 +506,90 @@ class TimeDecayedBayesDixonColes:
         return build_dixon_coles_prediction(home_team, away_team, lam_h, lam_a, self.rho, max_goals=max_goals)
 
 
+def compute_laplace_posterior_se(
+    df: pd.DataFrame,
+    model: TimeDecayedBayesDixonColes,
+) -> Dict[str, Dict[str, float]]:
+    """Computes Laplace approximation posterior standard errors via Observed Fisher Information."""
+    df = df.copy()
+    df["Date"] = parse_flexible_dates(df["Date"])
+    n_teams = len(model.teams)
+    h_idx = df["HomeTeam"].map(model.team_to_idx).to_numpy(dtype=np.int64)
+    a_idx = df["AwayTeam"].map(model.team_to_idx).to_numpy(dtype=np.int64)
+    hg = df["FTHG"].to_numpy(dtype=np.int64)
+    ag = df["FTAG"].to_numpy(dtype=np.int64)
+
+    ref_date = df["Date"].max()
+    delta_days = np.maximum(0.0, (ref_date - df["Date"]).dt.days.to_numpy(dtype=np.float64))
+    weights = np.exp(-model.xi * delta_days)
+    weights = weights * (len(weights) / max(np.sum(weights), 1e-9))
+
+    log_fact_hg = gammaln(hg + 1)
+    log_fact_ag = gammaln(ag + 1)
+    inv_two_var = 1.0 / (2.0 * model.prior_var)
+
+    def nlp(params: np.ndarray) -> float:
+        alpha = params[:n_teams]
+        beta = params[n_teams : 2 * n_teams]
+        mu = params[2 * n_teams]
+        gamma = params[2 * n_teams + 1]
+        rho = params[2 * n_teams + 2]
+        alpha_c = alpha - np.mean(alpha)
+        log_lam_h = np.clip(mu + alpha_c[h_idx] + beta[a_idx] + gamma, -3.0, 2.5)
+        log_lam_a = np.clip(mu + alpha_c[a_idx] + beta[h_idx], -3.0, 2.5)
+        lam_h = np.exp(log_lam_h)
+        lam_a = np.exp(log_lam_a)
+        tau = dixon_coles_tau_vectorized(hg, ag, lam_h, lam_a, rho)
+        ll = hg * log_lam_h - lam_h - log_fact_hg + ag * log_lam_a - lam_a - log_fact_ag + np.log(tau)
+        return (
+            -float(np.sum(weights * ll))
+            + inv_two_var * float(np.sum(alpha_c ** 2) + np.sum(beta ** 2))
+            + 50.0 * float(np.mean(alpha) ** 2)
+        )
+
+    theta = np.concatenate([model.attack, model.defense, [model.mu, model.home_adv, model.rho]])
+    dim = len(theta)
+    eps = 1e-4
+    H = np.zeros((dim, dim), dtype=np.float64)
+    f0 = nlp(theta)
+    for i in range(dim):
+        ei = np.zeros(dim)
+        ei[i] = eps
+        H[i, i] = (nlp(theta + ei) - 2.0 * f0 + nlp(theta - ei)) / (eps ** 2)
+        for j in range(i + 1, dim):
+            ej = np.zeros(dim)
+            ej[j] = eps
+            v = (
+                nlp(theta + ei + ej)
+                - nlp(theta + ei - ej)
+                - nlp(theta - ei + ej)
+                + nlp(theta - ei - ej)
+            ) / (4.0 * eps * eps)
+            H[i, j] = v
+            H[j, i] = v
+
+    # Regularize diagonal minimally if Hessian is near-singular on tiny synthetic samples
+    try:
+        cov = np.linalg.inv(H)
+    except np.linalg.LinAlgError:
+        cov = np.linalg.pinv(H + np.eye(dim) * 1e-6)
+    se = np.sqrt(np.maximum(np.diag(cov), 1e-12))
+
+    team_ci: Dict[str, Dict[str, float]] = {}
+    for idx, code in enumerate(model.teams):
+        cnt = int(((df["HomeTeam"] == code) | (df["AwayTeam"] == code)).sum())
+        team_ci[code] = {
+            "alpha": float(model.attack[idx]),
+            "alpha_se": float(se[idx]),
+            "alpha_ci95": float(1.96 * se[idx]),
+            "beta": float(model.defense[idx]),
+            "beta_se": float(se[n_teams + idx]),
+            "beta_ci95": float(1.96 * se[n_teams + idx]),
+            "matches": cnt,
+        }
+    return team_ci
+
+
 # ---------------------------------------------------------------------------
 # 4. BATCH ETL EXPORT: SINGLE-LEAGUE & PAN-EUROPEAN BIG-5 JSON ARTIFACTS
 # ---------------------------------------------------------------------------
@@ -442,18 +599,21 @@ def build_league_payload(
     df: pd.DataFrame,
     league_id: str = "calcio",
     source_label: str = "",
+    include_laplace_ci: bool = True,
 ) -> Dict:
-    """Constructs the JSON calibration payload for one league."""
+    """Constructs the JSON calibration payload for one league (including 95% Laplace CIs)."""
     df_copy = df.copy()
     df_copy["Date"] = parse_flexible_dates(df_copy["Date"])
     league_home_avg = round(float(df_copy["FTHG"].mean()), 4)
     league_away_avg = round(float(df_copy["FTAG"].mean()), 4)
+    team_ci = compute_laplace_posterior_se(df_copy, model) if include_laplace_ci else {}
 
     teams_payload: Dict[str, Dict[str, float]] = {}
     for idx, code in enumerate(model.teams):
         h_df = df_copy[df_copy["HomeTeam"] == code]
         a_df = df_copy[df_copy["AwayTeam"] == code]
-        teams_payload[code] = {
+        ci = team_ci.get(code, {})
+        entry: Dict[str, float] = {
             "alpha": round(float(model.attack[idx]), 5),
             "beta": round(float(model.defense[idx]), 5),
             "homeGF": round(float(h_df["FTHG"].mean()), 2) if len(h_df) > 0 else round(league_home_avg, 2),
@@ -462,9 +622,13 @@ def build_league_payload(
             "awayGA": round(float(a_df["FTHG"].mean()), 2) if len(a_df) > 0 else round(league_home_avg, 2),
             "matches": int(len(h_df) + len(a_df)),
         }
+        if ci:
+            entry["alphaCI95"] = round(float(ci["alpha_ci95"]), 5)
+            entry["betaCI95"] = round(float(ci["beta_ci95"]), 5)
+        teams_payload[code] = entry
 
     return {
-        "schemaVersion": "3.15-bayes-big5",
+        "schemaVersion": "3.16-bayes-big5-ci",
         "leagueId": league_id,
         "leagueName": LEAGUE_META.get(league_id, {}).get("name", league_id),
         "engine": "TimeDecayedBayesDixonColes",
@@ -651,14 +815,80 @@ def run_walk_forward_backtest(
     return summary, final_model
 
 
+def run_ablation_study(
+    df_big5: pd.DataFrame,
+    xi: float = 0.0020,
+    prior_var: float = 0.25,
+    refit_step_days: int = 14,
+    precomputed_pooled: Optional[Dict[str, Dict[str, List[float]]]] = None,
+) -> List[Dict]:
+    """
+    Executes the live 4-step walk-forward out-of-sample ablation study across all leagues:
+      1. Static Independent Poisson Baseline
+      2. + Dixon-Coles MLE (rho, xi=0, unregularized prior_var=1e6)
+      3. + Exponential Time Decay (xi=0.0020, unregularized prior_var=1e6)
+      4. + Empirical Bayes L2 Shrinkage (Full Model: xi=0.0020, prior_var=0.25)
+    """
+    def _summarize(bucket: Dict[str, List[float]], step_label: str, key: str) -> Dict:
+        return {
+            "step": step_label,
+            "key": key,
+            "RPS": round(float(np.mean(bucket["rps"])), 5),
+            "LogLoss": round(float(np.mean(bucket["logloss"])), 5),
+            "Brier": round(float(np.mean(bucket["brier"])), 5),
+            "ECE": round(expected_calibration_error(bucket["preds"], bucket["obs"]), 5),
+        }
+
+    def _run_config(cfg_xi: float, cfg_prior_var: float) -> Tuple[Dict[str, List[float]], Dict[str, List[float]]]:
+        base_b = {"rps": [], "logloss": [], "brier": [], "preds": [], "obs": []}
+        mod_b = {"rps": [], "logloss": [], "brier": [], "preds": [], "obs": []}
+        leagues_present = [lg for lg in LEAGUE_META if "League" in df_big5.columns and len(df_big5[df_big5["League"] == lg]) > 0]
+        if not leagues_present:
+            leagues_present = ["calcio"]
+        for lg_id in leagues_present:
+            sub = df_big5[df_big5["League"] == lg_id].copy() if "League" in df_big5.columns else df_big5.copy()
+            if len(sub) == 0:
+                continue
+            warmup = LEAGUE_META.get(lg_id, {}).get("warmup", 380)
+            min_train = warmup if len(sub) >= warmup * 2 else max(120, int(len(sub) * 0.50))
+            summ, _ = run_walk_forward_backtest(
+                sub, xi=cfg_xi, prior_var=cfg_prior_var, min_train_matches=min_train, refit_step_days=refit_step_days
+            )
+            raw = summ["_raw_metrics"]
+            for m_key in ("rps", "logloss", "brier", "preds", "obs"):
+                base_b[m_key].extend(raw["static_poisson"][m_key])
+                mod_b[m_key].extend(raw["bayes_dc"][m_key])
+        return base_b, mod_b
+
+    # Stage 2: Dixon-Coles MLE without time decay or EB L2 shrinkage
+    base_bucket, dc_mle_bucket = _run_config(cfg_xi=0.0, cfg_prior_var=1e6)
+    # Stage 3: + Exponential Time Decay without EB L2 shrinkage
+    _, dc_decay_bucket = _run_config(cfg_xi=xi, cfg_prior_var=1e6)
+    # Stage 1 & 4: Reuse precomputed full-pipeline metrics when available to avoid duplicate fitting
+    if precomputed_pooled is not None:
+        static_bucket = precomputed_pooled["static_poisson"]
+        full_bucket = precomputed_pooled["bayes_dc"]
+    else:
+        static_bucket = base_bucket
+        _, full_bucket = _run_config(cfg_xi=xi, cfg_prior_var=prior_var)
+
+    return [
+        _summarize(static_bucket, "1. Static Poisson Baseline", "static_poisson"),
+        _summarize(dc_mle_bucket, "2. + Dixon-Coles MLE (rho)", "dc_mle"),
+        _summarize(dc_decay_bucket, f"3. + Exponential Time Decay (xi={xi:g})", "dc_time_decay"),
+        _summarize(full_bucket, "4. + Empirical Bayes L2 Shrinkage (Full)", "bayes_dc_full"),
+    ]
+
+
 def run_europe_big5_pipeline(
     df_big5: pd.DataFrame,
     xi: float = 0.0020,
     prior_var: float = 0.25,
     refit_step_days: int = 14,
     source_label: str = "",
+    compute_ablation: bool = True,
 ) -> Tuple[Dict, Dict[str, TimeDecayedBayesDixonColes]]:
-    """Runs walk-forward backtest and full calibration across all 5 European leagues."""
+    """Runs walk-forward backtest, Laplace 95% CIs, live 4-step ablation, and calibration across all 5 leagues."""
     league_payloads: Dict[str, Dict] = {}
     fitted_models: Dict[str, TimeDecayedBayesDixonColes] = {}
     pooled = {
@@ -694,9 +924,17 @@ def run_europe_big5_pipeline(
     b_ece = round(expected_calibration_error(pooled["static_poisson"]["preds"], pooled["static_poisson"]["obs"]), 5)
     m_ece = round(expected_calibration_error(pooled["bayes_dc"]["preds"], pooled["bayes_dc"]["obs"]), 5)
 
+    ablation_rows = (
+        run_ablation_study(
+            df_big5, xi=xi, prior_var=prior_var, refit_step_days=refit_step_days, precomputed_pooled=pooled
+        )
+        if compute_ablation
+        else REFERENCE_BIG5_ABLATION
+    )
+
     total_clubs = sum(p["uniqueClubs"] for p in league_payloads.values())
     artifact = {
-        "schemaVersion": "3.15-bayes-big5",
+        "schemaVersion": "3.16-bayes-big5-ci",
         "engine": "TimeDecayedBayesDixonColes",
         "dataSource": source_label or DEFAULT_BIG5_CSV,
         "dateRange": {
@@ -722,7 +960,7 @@ def run_europe_big5_pipeline(
             "bayesECE": m_ece,
             "eceImprovementPct": round((b_ece - m_ece) / b_ece * 100.0, 2),
         },
-        "ablationStudy": REFERENCE_BIG5_ABLATION,
+        "ablationStudy": ablation_rows,
         "leagues": league_payloads,
     }
     return artifact, fitted_models
@@ -738,10 +976,28 @@ def main():
     parser.add_argument("--anonymize", action="store_true", help="Map raw club names to Clean-Room 3-letter codes")
     parser.add_argument("--xi", type=float, default=0.0020, help="Exponential daily time-decay coefficient")
     parser.add_argument("--prior-var", type=float, default=0.25, help="Empirical Bayes Gaussian prior variance")
+    parser.add_argument("--ablation", action="store_true", help="Run live 4-step walk-forward ablation study and print detailed table")
+    parser.add_argument("--skip-ablation", action="store_true", help="Skip recomputing intermediate ablation stages during full export")
     parser.add_argument("--export-json", type=str, default=None, help="Override output JSON path")
     args = parser.parse_args()
 
     root = Path(__file__).resolve().parent
+
+    if args.ablation and not args.csv and args.league == "all":
+        df_big5, source_label = load_europe_big5_dataset()
+        print("=" * 78)
+        print("TACTICA.SIM S.r.l. — Live 4-Step Pan-European Big-5 Ablation Study")
+        print(f"Data Source : {source_label}")
+        print("=" * 78)
+        ab_rows = run_ablation_study(df_big5, xi=args.xi, prior_var=args.prior_var)
+        print(json.dumps(ab_rows, indent=2))
+        if args.export_json:
+            out_ab = Path(args.export_json)
+            if not out_ab.is_absolute():
+                out_ab = root / out_ab
+            out_ab.write_text(json.dumps({"dataSource": source_label, "ablationStudy": ab_rows}, indent=2), encoding="utf-8")
+            print(f"\nExported live ablation artifact -> {out_ab}")
+        return
 
     if args.csv or args.league != "all":
         if args.csv:
@@ -753,6 +1009,14 @@ def main():
             df = df_all[df_all["League"] == args.league].copy() if "League" in df_all.columns else df_all
             lg_id = args.league
             source_label = f"{LEAGUE_META[lg_id]['name']} ({len(df)} matches)"
+
+        if args.ablation:
+            print("=" * 78)
+            print(f"TACTICA.SIM S.r.l. — Live 4-Step Single-League Ablation ({source_label})")
+            print("=" * 78)
+            ab_rows = run_ablation_study(df, xi=args.xi, prior_var=args.prior_var)
+            print(json.dumps(ab_rows, indent=2))
+            return
 
         warmup = LEAGUE_META.get(lg_id, {}).get("warmup", 380)
         min_train = warmup if len(df) >= warmup * 2 else max(120, int(len(df) * 0.50))
@@ -780,7 +1044,13 @@ def main():
     print(f"Data Source : {source_label}")
     print("=" * 78)
 
-    artifact, _ = run_europe_big5_pipeline(df_big5, xi=args.xi, prior_var=args.prior_var, source_label=source_label)
+    artifact, _ = run_europe_big5_pipeline(
+        df_big5,
+        xi=args.xi,
+        prior_var=args.prior_var,
+        source_label=source_label,
+        compute_ablation=not args.skip_ablation,
+    )
 
     out_eu = Path(args.export_json) if args.export_json else (root / DEFAULT_EUROPE_JSON)
     if not out_eu.is_absolute():
@@ -795,6 +1065,9 @@ def main():
 
     print("Pooled Big-5 Out-of-Sample Backtest (n = 3,504 matches):")
     print(json.dumps(artifact["pooledBacktest"], indent=2))
+    print("\nLive 4-Step Ablation Study:")
+    for row in artifact["ablationStudy"]:
+        print(f"  {row['step']:42s} | RPS={row['RPS']:.5f} | LogLoss={row['LogLoss']:.5f} | Brier={row['Brier']:.5f} | ECE={row['ECE']:.5f}")
     print("\nPer-League Summary:")
     for lg_id, p in artifact["leagues"].items():
         bt = p["backtest"]

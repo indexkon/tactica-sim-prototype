@@ -20,23 +20,28 @@ All runtime engines, Clean-Room empirical datasets, diagnostic figures, and auto
 
 ```text
 tactica-sim-prototype/
-├── .github/workflows/ci.yml               # GitHub Actions CI (15 automated pytest checks)
+├── .github/workflows/ci.yml               # GitHub Actions CI (19 automated pytest checks)
 ├── assets/
-│   ├── europe_big5_backtest_diagnostics.png  # Big-5 Calibration Curve (ECE -71.1%) & Cross-League RPS
+│   ├── icons/                             # Minimalist brand SVG, Apple Touch & maskable PWA icons
+│   ├── styles.css                         # Precompiled minified Tailwind CSS (zero CDN, 100% offline PWA)
+│   ├── europe_big5_backtest_diagnostics.png  # Big-5 Calibration Curve (ECE -71.7%) & Cross-League RPS
 │   ├── serie_a_backtest_diagnostics.png      # Serie A Reliability Diagram & Cumulative RPS Gain
 │   └── serie_a_posterior_and_xt.png          # 25-Club 95% Laplace CI Map & 12×8 Markov xT
 ├── tests/
-│   └── test_engines.py                    # 15 invariant, Big-5 parity, ablation, xT & FastAPI tests
-├── index.html                             # v3.15 prototype (Big-5 Bayes JSON + live 2D xT heatmap)
-├── calibrated_europe_params.json          # Python-fitted Big-5 parameters (5,256 matches, 119 clubs)
+│   └── test_engines.py                    # 19 invariant, live ablation, Laplace CI, xT coupling, FastAPI & PWA tests
+├── index.html                             # v3.16 Offline PWA (Big-5 Bayes+CI, xT coupling, PDF Brief, FastAPI bridge)
+├── manifest.webmanifest & sw.js           # Native Add-to-Home-Screen fullscreen standalone PWA & offline cache
+├── calibrated_europe_params.json          # Python-fitted Big-5 parameters + 119-club 95% Laplace CIs + live ablation
 ├── calibrated_serie_a_params.json         # Serie A calibration subset (1,140 matches, 25 clubs)
-├── xt_markov_grid.json                    # Converged 12×8 Spatial Markov xT surfaces (4 regimes)
-├── tactica_bayes_dc_engine.py             # Pan-European Empirical Bayes Dixon-Coles ETL engine
-├── tactica_xt_engine.py                   # 12×8 Spatial Expected Threat (xT) Markov solver
+├── xt_markov_grid.json                    # Converged 12×8 Spatial Markov xT surfaces + Dixon-Coles tacticalCoupling
+├── tactica_bayes_dc_engine.py             # Analytical-gradient Empirical Bayes Dixon-Coles ETL & --ablation engine
+├── tactica_xt_engine.py                   # 12×8 Spatial xT Markov solver, tacticalCoupling & --fit-events calibration
 ├── generate_diagnostics.py                # Reproducible Big-5 charts & Laplace 95% CI generator
-├── api_server.py                          # FastAPI microservice (/health, /leagues, /predict, /xt-grid)
+├── api_server.py                          # Production FastAPI microservice (lifespan, typed OpenAPI, xT coupling, CI)
+├── Dockerfile & docker-compose.yml        # Non-root containerized FastAPI microservice + Nginx PWA stack
 ├── europe_big5_cleanroom_2023_2026.csv    # 5,256 anonymized real Big-5 scores (2023–26, zero odds)
 ├── serie_a_cleanroom_2023_2026.csv        # 1,140 anonymized real Serie A scores (2023–26, zero odds)
+├── DATA_PROVENANCE.md                     # SHA-256 checksums, Clean-Room audit, xT modes & GDPR Art. 8 governance
 ├── requirements.txt                       # Python runtime dependencies
 ├── LICENSE                                # Prototype repository license
 └── README.md                              # Technical overview & reproduction guide
@@ -50,13 +55,13 @@ tactica-sim-prototype/
 europe_big5_cleanroom_2023_2026.csv (5,256 real Big-5 scorelines, 2023–26, 119 clubs, zero odds)
         │
         ▼
-tactica_bayes_dc_engine.py (Time-Decayed Empirical Bayes Dixon-Coles MLE, L-BFGS-B)
-        ├──► calibrated_europe_params.json ──┐
-        │                                    ▼
-tactica_xt_engine.py (12×8 Bellman xT) ──► xt_markov_grid.json ──► index.html (Live Browser Inference)
-        │                                                               ▲
+tactica_bayes_dc_engine.py (Analytical-Gradient Empirical Bayes Dixon-Coles MLE + Observed Fisher CI + Live Ablation)
+        ├──► calibrated_europe_params.json ───────────────────────────┐
+        │                                                             ▼
+tactica_xt_engine.py (12×8 Bellman xT + tacticalCoupling) ─► xt_markov_grid.json ─► index.html (Offline PWA + Optional FastAPI Bridge)
+        │                                                             ▲
         ├──► generate_diagnostics.py ──► assets/*.png (Big-5 ECE, Ablation, 95% CI, xT)
-        └──► api_server.py (/health, /leagues, /predict, /xt-grid) ◄── tests/test_engines.py (CI)
+        └──► api_server.py (/health, /leagues, /predict, /xt-grid) ◄── Dockerfile / tests/test_engines.py (CI)
 ```
 
 ---
@@ -65,39 +70,40 @@ tactica_xt_engine.py (12×8 Bellman xT) ──► xt_markov_grid.json ──► 
 
 ### 1. Cross-League Walk-Forward Out-of-Sample Backtest (3,504 OOS Matches, 2024–2026)
 
-Trained on the 2023–24 season (warm-up) and refitted every 14 days across 2024–25 and 2025–26 with zero look-ahead bias using `europe_big5_cleanroom_2023_2026.csv` (strictly stripped of any bookmaker odds and mapped to Clean-Room 3-letter geographic codes). The Time-Decayed Empirical Bayes Dixon-Coles engine outperforms the static independent Poisson baseline in **5 out of 5 major European leagues**:
+Trained on the 2023–24 season (warm-up) and refitted every 14 days across 2024–25 and 2025–26 with zero look-ahead bias using `europe_big5_cleanroom_2023_2026.csv` (strictly stripped of any bookmaker odds and mapped to Clean-Room 3-letter geographic codes; SHA-256 checksums and methodology in [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md)). The Time-Decayed Empirical Bayes Dixon-Coles engine outperforms the static independent Poisson baseline in **5 out of 5 major European leagues**:
 
 | League (Clean-Room ID) | Total / OOS Matches | Clubs | Baseline RPS | Bayes DC RPS | RPS Change | Log-Loss Change | Fitted γ (Home Adv) | Fitted ρ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Serie A (`calcio`)** | 1,140 / 760 | 25 | `0.20172` | **`0.19729`** | **-2.20%** | -1.96% | `+0.1092` | `-0.0321` |
-| **Premier League (`albion`)** | 1,140 / 760 | 25 | `0.20839` | **`0.20465`** | **-1.79%** | -1.65% | `+0.1689` | `-0.1008` |
+| **Serie A (`calcio`)** | 1,140 / 760 | 25 | `0.20172` | **`0.19729`** | **-2.20%** | -1.96% | `+0.1091` | `-0.0321` |
+| **Premier League (`albion`)** | 1,140 / 760 | 25 | `0.20839` | **`0.20465`** | **-1.79%** | -1.65% | `+0.1690` | `-0.1008` |
 | **La Liga (`iberia`)** | 1,140 / 760 | 26 | `0.20541` | **`0.19976`** | **-2.75%** | -1.99% | `+0.2941` | `+0.0125` |
-| **Bundesliga (`rheinland`)** | 918 / 612 | 21 | `0.21197` | **`0.20498`** | **-3.30%** | -2.45% | `+0.1709` | `-0.0687` |
-| **Ligue 1 (`gallia`)** | 918 / 612 | 22 | `0.21360` | **`0.20906`** | **-2.13%** | -1.50% | `+0.1901` | `-0.0506` |
-| **Pooled Europe Big-5** | **5,256 / 3,504** | **119** | **`0.20783`** | **`0.20282`** | **-2.41%** | **-1.91%** | — | — |
+| **Bundesliga (`rheinland`)** | 918 / 612 | 21 | `0.21197` | **`0.20498`** | **-3.30%** | -2.45% | `+0.1708` | `-0.0687` |
+| **Ligue 1 (`gallia`)** | 918 / 612 | 22 | `0.21360` | **`0.20906`** | **-2.13%** | -1.50% | `+0.1902` | `-0.0507` |
+| **Pooled Europe Big-5** | **5,256 / 3,504** | **119** | **`0.20783`** | **`0.20282`** | **-2.41%** | **-1.90%** | — | — |
 
-### 2. 4-Step Architectural Ablation Study (n = 3,504 OOS Matches / 10,512 Predictions)
+### 2. Live Reproducible 4-Step Architectural Ablation Study (n = 3,504 OOS Matches / 10,512 Predictions)
 
-Every mathematical layer delivers a **strictly monotonic reduction** across all four proper scoring and calibration metrics, cutting Expected Calibration Error (ECE) by **-71.1%** down to `0.00830`:
+Reproducible live via `python tactica_bayes_dc_engine.py --ablation`. Every mathematical layer delivers a **strictly monotonic reduction** across all four proper scoring and calibration metrics, cutting Expected Calibration Error (ECE) by **-71.7%** down to `0.00813`:
 
 | Ablation Stage (Pooled Europe Big-5, n = 3,504 OOS) | RPS | Log-Loss | Brier Score | Expected Calibration Error (ECE) |
 | :--- | :---: | :---: | :---: | :---: |
 | **1. Static Independent Poisson (Baseline)** | `0.20783` | `1.01286` | `0.60425` | `0.02868` |
-| **2. + Dixon-Coles MLE (ρ)** | `0.20408` (-1.81%) | `0.99769` (-1.50%) | `0.59504` (-1.52%) | `0.01329` (-53.7%) |
-| **3. + Exponential Time Decay (ξ = 0.0020)** | `0.20345` (-2.11%) | `0.99652` (-1.61%) | `0.59406` (-1.69%) | `0.01212` (-57.7%) |
-| **4. + Empirical Bayes L2 Shrinkage (Full Model)** | **`0.20282` (-2.41%)** | **`0.99357` (-1.90%)** | **`0.59259` (-1.93%)** | **`0.00830` (-71.1%)** |
+| **2. + Dixon-Coles MLE (ρ)** | `0.20409` (-1.80%) | `0.99776` (-1.49%) | `0.59508` (-1.52%) | `0.01338` (-53.3%) |
+| **3. + Exponential Time Decay (ξ = 0.0020)** | `0.20347` (-2.10%) | `0.99664` (-1.60%) | `0.59413` (-1.67%) | `0.01199` (-58.2%) |
+| **4. + Empirical Bayes L2 Shrinkage (Full Model)** | **`0.20282` (-2.41%)** | **`0.99357` (-1.90%)** | **`0.59259` (-1.93%)** | **`0.00813` (-71.7%)** |
 
 ![Pan-European Big-5 Calibration Curve & Cross-League RPS Generalization](assets/europe_big5_backtest_diagnostics.png)
 
-### 3. Posterior Uncertainty (95% Laplace Credible Intervals) & 12×8 Spatial Markov xT
+### 3. Posterior Uncertainty (95% Laplace Credible Intervals) & Coupled 12×8 Spatial Markov xT
 
-Observed Fisher Information (numerical Hessian of the negative log-posterior) quantifies club strength uncertainty across Serie A: 3-season regulars (`n = 114`) exhibit strictly tighter 95% credible intervals than 1-season promoted/relegated clubs (`n = 38`), confirming proper Bayesian shrinkage. In parallel, `tactica_xt_engine.py` solves the 96-state absorbing Markov chain via Bellman value iteration (`28 iterations`, spectral radius `ρ(M) = 0.53243 < 1`, max deviation vs. exact linear solver `(I - M)⁻¹(s·g)` = `6.39e-9`):
+Observed Fisher Information (numerical Hessian of the negative log-posterior) quantifies club strength uncertainty across all **119 Big-5 clubs** (exported in `calibrated_europe_params.json` and visualized directly inside the frontend inspector and FastAPI `/predict` responses): 3-season regulars (`n = 114`) exhibit strictly tighter 95% credible intervals than 1-season promoted/relegated clubs (`n = 38`), confirming proper Bayesian shrinkage. In parallel, `tactica_xt_engine.py` solves the 96-state absorbing Markov chain via Bellman value iteration (`28 iterations`, spectral radius `ρ(M) = 0.53243 < 1`, max deviation vs. exact linear solver `(I - M)⁻¹(s·g)` = `6.39e-9`), supports empirical academy event-stream Bayesian updating (`--fit-events <csv>`), and analytically derives `tacticalCoupling` multipliers that modulate Dixon-Coles scoring intensities:
 
 | 12×8 Spatial Markov xT Metric | Baseline (`balanced`) | Wing Overload (`wingOverload`) | High Press (`highPress`) | Catenaccio (`catenaccio`) |
 | :--- | :---: | :---: | :---: | :---: |
 | **Zone 14 Mean xT** | `0.03760` | `0.03622` | **`0.04557`** | `0.04299` |
 | **Flank Delivery xT** | `0.04135` | **`0.04788`** | `0.04806` | `0.04462` |
 | **Six-Yard Box Peak xT** | `0.39189` | `0.39111` | `0.41324` | **`0.41561`** |
+| **Coupled DC λ Attack Mult** | `×1.000` | `×1.211` | `×1.288` | `×0.878` |
 
 ![Serie A Empirical Bayes 95% Credible Intervals & 12x8 Spatial Markov xT](assets/serie_a_posterior_and_xt.png)
 
@@ -105,19 +111,19 @@ Observed Fisher Information (numerical Hessian of the negative log-posterior) qu
 
 ## Core Implemented Features
 
-* **Client Interactive Prototype (`index.html` — v3.15 Pan-European Big-5 & Spatial xT):** Automatically loads `calibrated_europe_params.json` (all 5 European leagues, 5,256 real matches) and `xt_markov_grid.json` at startup with embedded offline fallbacks. Pins the Lombardy Derby (`AMB vs MIL`) first on the home screen, displays live `● Bayes` provenance badges and log-linear derivations across all 5 European leagues, renders a toggleable (`xT ●`) 12×8 Markov heatmap on the 2D pitch, tracks progressive `xT` alongside `xG`, and integrates the 4,000× Monte Carlo **Coach Workbench (*Studio Allenatore*)**, 60 clean-room clubs, 3-tier virtual league, and 5 illustrated tactical micro-lessons.
-* **Quantitative Backend & Spatial Engines (`tactica_bayes_dc_engine.py`, `tactica_xt_engine.py`, `generate_diagnostics.py`):** Full batch ETL pipeline from anonymized historical CSVs to calibrated multi-league JSON payloads, 4-step ablation study, Laplace 95% CIs, and publication-grade diagnostic plots.
-* **FastAPI Inference Microservice (`api_server.py`):** Exposes `GET /health`, `GET /leagues`, `POST /predict` (auto-routing across all 5 European leagues and 119 clubs), and `GET /xt-grid?tactic=...` with Pydantic schema validation and interactive Swagger UI (`/docs`).
-* **Automated CI/CD Verification (`tests/test_engines.py` & `.github/workflows/ci.yml`):** 15 automated `pytest` checks running on every push to `main` verifying Clean-Room CSV integrity (5,256 matches / 119 clubs), 11×11 probability conservation, 5-league calibration parity, strict 4-step ablation monotonicity, Markov xT contraction/symmetry, Laplace CI sample-size scaling, frontend JSON bridge tokens, and FastAPI endpoints.
+* **Offline-Ready Fullscreen Mobile PWA (`index.html` — v3.16):** Precompiled minified production Tailwind CSS (`assets/styles.css`, zero external CSS CDN warning), Service Worker (`sw.js`), Web App Manifest (`manifest.webmanifest`), and bespoke multi-platform icons for native iOS/Android "Add to Home Screen" full-screen launch. Automatically loads `calibrated_europe_params.json` (119 clubs with 95% Laplace CI uncertainty bands) and `xt_markov_grid.json` (with coupled Spatial xT ↔ Dixon-Coles tactical multipliers), supports live FastAPI bridging (`?api=http://127.0.0.1:8000` or Profile settings), deterministic seeded **4,000× Monte Carlo (`1,000×/tactic`, ±95% CI)**, and one-click **Printable Visual PDF Tactical Briefs** (embedded 12×8 xT heatmap SVG + crests + Monte Carlo table).
+* **Quantitative Backend & Spatial Engines (`tactica_bayes_dc_engine.py`, `tactica_xt_engine.py`, `generate_diagnostics.py`):** Exact vectorized analytical-gradient L-BFGS-B MLE, reproducible `--ablation` walk-forward pipeline, 119-club Observed Fisher Information Laplace 95% CIs, 96-state Bellman xT solver with `--fit-events` Empirical Bayes event-stream calibration, and publication-grade diagnostic plots.
+* **Containerized FastAPI Microservice (`api_server.py`, `Dockerfile`, `docker-compose.yml`):** Lifespan-managed pre-calibrated startup with typed Pydantic OpenAPI response schemas, `X-Inference-Ms` latency telemetry, configurable CORS, coupled Spatial xT `tactic_h`/`tactic_a` predictions, and propagated 95% Laplace credible intervals.
+* **Automated CI/CD Verification (`tests/test_engines.py` & `.github/workflows/ci.yml`):** **19 automated `pytest` checks** running on every push to `main` verifying Clean-Room CSV integrity, 11×11 probability conservation, 5-league parity, live ablation execution, 119-club Laplace CIs, Markov xT contraction/coupling/event-fitting, typed FastAPI endpoints, and offline PWA + XSS security invariants.
 
 ---
 
 ## Quick Start & Technical Verification
 
-### 1. Run the Frontend Prototype
-Open the [GitHub Pages Live Demo](https://indexkon.github.io/tactica-sim-prototype/) directly, or open `index.html` locally in any modern browser.
+### 1. Run the Frontend Prototype (Native Fullscreen PWA)
+Open the [GitHub Pages Live Demo](https://indexkon.github.io/tactica-sim-prototype/) directly (add to iOS/Android Home Screen for native full-screen launch), or open `index.html` locally. Append `?api=http://127.0.0.1:8000` to connect live to the FastAPI microservice.
 
-### 2. Run Engines, Diagnostics & Automated Test Suite
+### 2. Run Engines, Live Ablation, Diagnostics & Automated Test Suite
 Requires Python 3.10+. Install dependencies:
 
 ```bash
@@ -125,32 +131,37 @@ pip install -r requirements.txt
 pip install pytest httpx matplotlib
 ```
 
-Run all 15 automated verification tests:
+Run all 19 automated verification tests:
 
 ```bash
 python -m pytest -v
 ```
 
-Re-run the Pan-European Big-5 walk-forward backtest, 12×8 Markov xT solver, and diagnostic charts:
+Re-run the live 4-step ablation study, Pan-European Big-5 calibration, 12×8 Markov xT solver, and diagnostic charts:
 
 ```bash
+python tactica_bayes_dc_engine.py --ablation
 python tactica_bayes_dc_engine.py
 python tactica_xt_engine.py
 python generate_diagnostics.py
 ```
 
-### 3. Launch the FastAPI Microservice & Swagger UI
+### 3. Launch the FastAPI Microservice (Local or Docker Compose)
 
 ```bash
 uvicorn api_server:app --reload --port 8000
+# Or launch containerized FastAPI + Nginx PWA stack:
+docker compose up --build
 ```
 
-Open interactive API docs at **`http://127.0.0.1:8000/docs`** or test multi-league `/predict` and `/xt-grid`:
+Open interactive typed Swagger UI at **`http://127.0.0.1:8000/docs`** or test coupled Spatial xT `/predict` and `/xt-grid`:
 
 ```bash
-curl "http://127.0.0.1:8000/leagues"
+curl "http://127.0.0.1:8000/health"
 
-curl -X POST "http://127.0.0.1:8000/predict"   -H "Content-Type: application/json"   -d '{"home_team":"AMB","away_team":"MIL","tactic_mult_h":1.24,"tactic_mult_a":1.01}'
+curl -X POST "http://127.0.0.1:8000/predict" \
+  -H "Content-Type: application/json" \
+  -d '{"home_team":"AMB","away_team":"MIL","tactic_h":"highPress","tactic_a":"catenaccio"}'
 
 curl "http://127.0.0.1:8000/xt-grid?tactic=wingOverload"
 ```
@@ -161,5 +172,5 @@ curl "http://127.0.0.1:8000/xt-grid?tactic=wingOverload"
 
 Designed to meet **Italia Startup Visa (MIMIT)** standards (*D.L. 179/2012* Art. 25, *Legge 193/2024* Art. 28, ATECO `62.01.00`):
 * **Zero Gambling / ADM Exemption:** Pure coaching & educational interface using star-rated tactical drills (`★☆☆ / ★★☆ / ★★★`) with zero odds or betting multipliers. Virtual coins and XP operate strictly in a closed loop with zero cash-out, zero P2P trading, and zero wagering.
-* **100% Clean-Room IP:** All 60 clubs, 119 statistical geographic codes (e.g., `TOR` - *Torino Zebre*), and geometric SVG crests are original creations; statistical calibration relies solely on public historical final scorelines stripped of any third-party commercial data or bookmaker odds.
+* **100% Clean-Room IP & Transparent Provenance:** All 60 clubs, 119 statistical geographic codes (e.g., `TOR` - *Torino Zebre*), and geometric SVG crests are original creations; full dataset checksums, xT prior disclosures, and GDPR Art. 8 minor-protection rules are documented in [`DATA_PROVENANCE.md`](DATA_PROVENANCE.md).
 * **IP Scope Notice:** This public repository serves as a pre-commercial TRL 4–5 demonstration prototype for technical evaluation. Post-incorporation production backend modules (FastAPI/PostgreSQL cluster, automated Bayesian ETL, adaptive AI coaching diagnostics, and B2B academy portal) will be developed as proprietary software and registered with **SIAE** (*Registro Pubblico Speciale per i Programmi per Elaboratore*, Codice 068).

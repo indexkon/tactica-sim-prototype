@@ -29,7 +29,8 @@ jobs:
       - name: Run mathematical invariant, calibration & FastAPI tests
         run: python -m pytest -v
 
-      - name: Verify CLI calibration & xT Markov scripts execute cleanly
+      - name: Verify CLI calibration, live ablation & xT Markov scripts execute cleanly
         run: |
           python tactica_bayes_dc_engine.py --league calcio --export-json /tmp/ci_cal.json
+          python tactica_bayes_dc_engine.py --league calcio --ablation
           python tactica_xt_engine.py --export-json /tmp/ci_xt.json

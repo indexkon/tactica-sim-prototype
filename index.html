@@ -18,38 +18,12 @@
  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
  <link rel="shortcut icon" href="favicon.ico" />
  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
- <!-- Load Tailwind CSS -->
- <script src="https://cdn.tailwindcss.com"></script>
- <!-- Load Inter & JetBrains Mono Fonts -->
+ <!-- Compiled Production Tailwind CSS (Zero CDN Dependency, 100% Offline PWA Ready) -->
+ <link rel="stylesheet" href="assets/styles.css" />
+ <!-- Load Inter & JetBrains Mono Fonts (graceful system-ui offline fallback) -->
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
- <script>
- tailwind.config = {
- darkMode: 'class',
- theme: {
- extend: {
- fontFamily: {
- sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
- mono: ['JetBrains Mono', 'monospace'],
- },
- colors: {
- void: 'rgb(var(--c-void) / <alpha-value>)',
- appbg: 'rgb(var(--c-appbg) / <alpha-value>)',
- card: 'rgb(var(--c-card) / <alpha-value>)',
- cardhover: 'rgb(var(--c-cardhover) / <alpha-value>)',
- borderdim: 'rgb(var(--c-borderdim) / <alpha-value>)',
- gold: 'rgb(var(--c-gold) / <alpha-value>)',
- golddim: 'var(--c-golddim)',
- emeraldai: 'rgb(var(--c-emerald) / <alpha-value>)',
- cyanai: 'rgb(var(--c-cyan) / <alpha-value>)',
- coralai: 'rgb(var(--c-coral) / <alpha-value>)',
- onaccent: 'rgb(var(--c-onaccent) / <alpha-value>)',
- }
- }
- }
- }
- </script>
  <style>
  /* =================================================================== */
  /* MULTI-THEME DESIGN SYSTEM (Calcio Macaron Light Default + 3 Themes) */
@@ -654,7 +628,7 @@
  <div class="flex items-start justify-between gap-2 px-0.5">
  <div class="min-w-0">
  <h2 id="coach-studio-title" class="text-base font-bold text-white">Studio Allenatore</h2>
- <p id="coach-studio-sub" class="text-[11.5px] text-slate-400 mt-0.5">Dati personalizzati, Monte Carlo 1.000× e campo 2D.</p>
+ <p id="coach-studio-sub" class="text-[11.5px] text-slate-400 mt-0.5">Dati personalizzati, Monte Carlo 4.000× (1.000×/tattica) e campo 2D.</p>
  </div>
  <button id="coach-quota-pill" onclick="switchMainTab('club')" class="px-2.5 py-1 rounded-lg bg-cyanai/15 font-mono text-[10.5px] font-bold text-cyanai shrink-0 transition active:scale-95">
  ∞ Illimitato
@@ -699,7 +673,7 @@
  <div class="grid grid-cols-2 gap-2.5">
  <button onclick="runCoachMonteCarlo()" class="py-2.5 px-3 rounded-xl bg-cyanai/15 hover:bg-cyanai/25 text-cyanai font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
  <span>📊</span>
- <span id="btn-coach-mc">Monte Carlo 1.000×</span>
+ <span id="btn-coach-mc">Monte Carlo 4.000×</span>
  </button>
  <button onclick="openCoachTacticalBriefModal()" class="py-2.5 px-3 rounded-xl bg-card hover:bg-cardhover border border-borderdim/70 text-slate-200 font-semibold text-xs flex items-center justify-center gap-1.5 transition active:scale-95">
  <span>📋</span>
@@ -912,6 +886,25 @@
  </button>
  </div>
 
+ <!-- 4C. Quantitative Inference Backend Bridge (Edge Static JSON <-> Live FastAPI) -->
+ <div id="card-api-bridge" class="bg-card border border-borderdim/70 rounded-2xl p-3.5 space-y-2.5">
+ <div class="flex items-center justify-between gap-2">
+ <div class="min-w-0">
+ <div class="flex items-center gap-1.5">
+ <h3 id="api-bridge-title" class="text-xs font-bold text-white truncate">Motore Inferenza Quantitativa</h3>
+ <span id="api-bridge-badge" class="px-1.5 py-0.5 rounded bg-emeraldai/15 text-emeraldai font-mono text-[9.5px] font-bold shrink-0">● Edge JSON</span>
+ </div>
+ <p id="api-bridge-desc" class="text-[11px] text-slate-400 leading-snug mt-0.5">Modalità offline-ready (JSON calibrato) o bridge diretto al microservizio FastAPI locale.</p>
+ </div>
+ </div>
+ <div class="flex items-center gap-1.5">
+ <input id="input-api-base" type="url" placeholder="http://127.0.0.1:8000" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-appbg border border-borderdim font-mono text-[11px] text-white focus:outline-none focus:border-cyanai" />
+ <button id="btn-api-connect" onclick="connectFastApiFromInput()" class="px-3 py-1.5 rounded-xl bg-cyanai/15 hover:bg-cyanai/25 border border-cyanai/40 text-cyanai font-mono text-[11px] font-bold transition active:scale-95 shrink-0">
+ Connetti
+ </button>
+ </div>
+ </div>
+
  <!-- 5. Reset Demo Footer -->
  <div class="pt-3 pb-1 text-center border-t border-borderdim/40">
  <button id="btn-reset-demo" onclick="resetDemoState()" class="px-3 py-1.5 rounded-xl text-[11px] font-mono text-slate-500 hover:text-coralai hover:bg-coralai/10 transition active:scale-95">
@@ -1085,13 +1078,18 @@
  <button onclick="closeModal('modal-coach-brief')" class="w-8 h-8 rounded-full bg-appbg border border-borderdim flex items-center justify-center text-slate-400 hover:text-white">✕</button>
  </div>
  <pre id="cb-content" class="bg-appbg border border-borderdim rounded-2xl p-3 font-mono text-[10.5px] text-slate-200 whitespace-pre-wrap leading-relaxed select-all"></pre>
+ <div class="space-y-2">
+ <button onclick="printVisualCoachBrief()" id="cb-btn-pdf" class="w-full py-2.5 rounded-xl btn-primary-gradient font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+ 🖨️ Stampa / Salva Report PDF (xT + Monte Carlo)
+ </button>
  <div class="grid grid-cols-2 gap-2">
- <button onclick="copyCoachBriefToClipboard()" id="cb-btn-copy" class="py-2.5 rounded-xl bg-cyanai text-onaccent font-extrabold text-xs transition active:scale-95">
+ <button onclick="copyCoachBriefToClipboard()" id="cb-btn-copy" class="py-2 rounded-xl bg-cyanai/15 border border-cyanai/40 text-cyanai font-extrabold text-xs transition active:scale-95">
  📋 Copia Report
  </button>
- <button onclick="closeModal('modal-coach-brief')" id="cb-btn-close" class="py-2.5 rounded-xl bg-appbg border border-borderdim text-slate-200 font-bold text-xs transition active:scale-95">
+ <button onclick="closeModal('modal-coach-brief')" id="cb-btn-close" class="py-2 rounded-xl bg-appbg border border-borderdim text-slate-200 font-bold text-xs transition active:scale-95">
  Chiudi
  </button>
+ </div>
  </div>
  </div>
  </div>
@@ -1359,6 +1357,15 @@
  if (state.lang === 'it' && obj[baseKey + 'It']) return obj[baseKey + 'It'];
  if (state.lang === 'cn' && obj[baseKey + 'Cn']) return obj[baseKey + 'Cn'];
  return obj[baseKey + 'En'] || '';
+ }
+
+ function escapeHtml(val) {
+ return String(val == null ? '' : val)
+ .replace(/&/g, '&amp;')
+ .replace(/</g, '&lt;')
+ .replace(/>/g, '&gt;')
+ .replace(/"/g, '&quot;')
+ .replace(/'/g, '&#39;');
  }
 
  function getTeamName(team) {
@@ -1809,14 +1816,30 @@
  return map[cmdKey] || map.balanced;
  }
 
+ function getXtCoupling(cmdKey) {
+ const xtObj = state.xtMarkov || FALLBACK_XT_MARKOV;
+ const map = xtObj && xtObj.tacticalCoupling ? xtObj.tacticalCoupling : null;
+ if (map && map[cmdKey]) return map[cmdKey];
+ const defaults = {
+ balanced: { spatialThreatIndex: 1.0, deltaFinalThirdPct: 0, deltaZone14Pct: 0, deltaFlankPct: 0, attackLambdaMult: 1.0, defenseExposureMult: 1.0 },
+ highPress: { spatialThreatIndex: 1.1743, deltaFinalThirdPct: 12.56, deltaZone14Pct: 21.2, deltaFlankPct: 16.22, attackLambdaMult: 1.2875, defenseExposureMult: 1.183 },
+ catenaccio: { spatialThreatIndex: 1.3503, deltaFinalThirdPct: 10.03, deltaZone14Pct: 14.34, deltaFlankPct: 7.92, attackLambdaMult: 0.8781, defenseExposureMult: 0.6227 },
+ wingOverload: { spatialThreatIndex: 1.1142, deltaFinalThirdPct: 3.3, deltaZone14Pct: -3.67, deltaFlankPct: 15.79, attackLambdaMult: 1.2113, defenseExposureMult: 1.1184 }
+ };
+ return defaults[cmdKey] || defaults.balanced;
+ }
+
  function evaluateTacticalModifiers(cmdKey, opponentTeam) {
  const oppArch = classifyTeamArchetype(opponentTeam);
- if (!cmdKey || cmdKey === 'balanced') {
+ const key = cmdKey || 'balanced';
+ const cpl = getXtCoupling(key);
+ if (key === 'balanced') {
  return {
  userMult: 1.0,
  oppMult: 1.0,
  isCounter: false,
  oppArch,
+ xtCoupling: cpl,
  noteEn: 'Standard baseline structure without directional risk bias.',
  noteIt: 'Assetto di base equilibrato senza sbilanciamenti di rischio.',
  noteCn: '常规攻守平衡阵型，无额外双向风险偏移。',
@@ -1824,76 +1847,90 @@
  };
  }
 
- if (cmdKey === 'highPress') {
+ const fmtPct = (mult) => {
+ const pct = Math.round((mult - 1) * 100);
+ return `${pct >= 0 ? '+' : ''}${pct}%`;
+ };
+
+ if (key === 'highPress') {
  const isCounter = oppArch === 'possession';
- const userMult = isCounter ? Number((1.30 * 1.12).toFixed(3)) : 1.30;
- const oppMult = isCounter ? Number((1.18 * 0.88).toFixed(3)) : 1.18;
+ const baseU = cpl.attackLambdaMult;
+ const baseO = cpl.defenseExposureMult;
+ const userMult = isCounter ? Number((baseU * 1.12).toFixed(3)) : Number(baseU.toFixed(3));
+ const oppMult = isCounter ? Number((baseO * 0.88).toFixed(3)) : Number(baseO.toFixed(3));
  return {
  userMult,
  oppMult,
  isCounter,
  oppArch,
+ xtCoupling: cpl,
  noteEn: isCounter
- ? 'COUNTER vs Possession: High Press disrupts Zone 14 buildup (+46% xG, risk reduced to +4% Opp xG).'
- : 'Bidirectional Risk: +30% Attack xG, but high defensive line leaves +18% Opp counter xG.',
+ ? `COUNTER vs Possession: High Press lifts Zone 14 xT (+${cpl.deltaZone14Pct.toFixed(1)}%) → ${fmtPct(userMult)} xG, Opp counter risk trimmed to ${fmtPct(oppMult)} xG.`
+ : `xT-Coupled Risk: Zone 14 xT +${cpl.deltaZone14Pct.toFixed(1)}% drives ${fmtPct(userMult)} Attack xG, high line exposes ${fmtPct(oppMult)} Opp counter xG.`,
  noteIt: isCounter
- ? 'CONTROMISURA vs Possesso: Il Pressing Alto spezza la regia in Zona 14 (+46% xG, rischio ridotto a +4% xG Avv.).'
- : 'Rischio Bidirezionale: +30% xG Attacco, ma linea alta espone a +18% xG contropiede avversario.',
+ ? `CONTROMISURA vs Possesso: Pressing Alto alza xT Zona 14 (+${cpl.deltaZone14Pct.toFixed(1)}%) → ${fmtPct(userMult)} xG, rischio avv. ridotto a ${fmtPct(oppMult)} xG.`
+ : `Rischio Accoppiato xT: Zona 14 +${cpl.deltaZone14Pct.toFixed(1)}% genera ${fmtPct(userMult)} xG Attacco, ma linea alta espone a ${fmtPct(oppMult)} xG contropiede.`,
  noteCn: isCounter
- ? '战术克制（克传控）：高位逼抢切断对手 14 区出球（我方 +46% xG，对手反击风险压低至 +4% xG）。'
- : '双向风险：我方进攻 +30% xG，但防线前压给对手留出 +18% xG 身后反击空当。',
+ ? `战术克制（克传控）：高位逼抢抬升 14 区 xT（+${cpl.deltaZone14Pct.toFixed(1)}%）→ 我方 ${fmtPct(userMult)} xG，对手反击压低至 ${fmtPct(oppMult)} xG。`
+ : `空间 xT 耦合风险：14 区 xT +${cpl.deltaZone14Pct.toFixed(1)}% 驱动进攻 ${fmtPct(userMult)} xG，但防线前压暴露 ${fmtPct(oppMult)} xG 反击空当。`,
  recLessonId: 'mod-3'
  };
  }
 
- if (cmdKey === 'catenaccio') {
+ if (key === 'catenaccio') {
  const isCounter = (oppArch === 'highPress' || oppArch === 'flankTransition');
- const userMult = isCounter ? Number((0.90 * 1.20).toFixed(3)) : 0.90;
- const oppMult = isCounter ? Number((0.62 * 0.92).toFixed(3)) : 0.62;
+ const baseU = cpl.attackLambdaMult;
+ const baseO = cpl.defenseExposureMult;
+ const userMult = isCounter ? Number((baseU * 1.20).toFixed(3)) : Number(baseU.toFixed(3));
+ const oppMult = isCounter ? Number((baseO * 0.92).toFixed(3)) : Number(baseO.toFixed(3));
  return {
  userMult,
  oppMult,
  isCounter,
  oppArch,
+ xtCoupling: cpl,
  noteEn: isCounter
- ? 'COUNTER vs High Press/Transition: Compact block absorbs pressure & springs vertical counters (+8% xG, -43% Opp xG).'
- : 'Bidirectional Trade-off: Cuts Opp xG by -38%, but deeper block reduces own buildup by -10% xG.',
+ ? `COUNTER vs High Press/Transition: Compact low block absorbs pressure & springs vertical xT breaks (${fmtPct(userMult)} xG, ${fmtPct(oppMult)} Opp xG).`
+ : `xT-Coupled Trade-off: Cuts Opp xG by ${fmtPct(oppMult)}, while deeper territorial block adjusts own buildup to ${fmtPct(userMult)} xG.`,
  noteIt: isCounter
- ? 'CONTROMISURA vs Pressing/Transizione: Blocco compatto assorbe la pressione e innesca il contropiede (+8% xG, -43% xG Avv.).'
- : 'Compromesso Bidirezionale: Riduce xG avversario del -38%, ma riduce la spinta offensiva del -10% xG.',
+ ? `CONTROMISURA vs Pressing/Transizione: Blocco compatto assorbe la pressione e innesca ripartenze xT (${fmtPct(userMult)} xG, ${fmtPct(oppMult)} xG Avv.).`
+ : `Compromesso Accoppiato xT: Riduce xG avversario del ${fmtPct(oppMult)}, regolando la spinta offensiva al ${fmtPct(userMult)} xG.`,
  noteCn: isCounter
- ? '战术克制（克逼抢/转换）：紧凑链式防线吸收压迫并触发自由人纵向反击（我方净增 +8% xG，对手 -43% xG）。'
- : '双向权衡：压低对手进攻 -38% xG，但深度退防会削弱我方阵地进攻 -10% xG。',
+ ? `战术克制（克逼抢/转换）：紧凑链式防线吸收压迫并触发纵向 xT 快攻（我方 ${fmtPct(userMult)} xG，对手 ${fmtPct(oppMult)} xG）。`
+ : `空间 xT 耦合权衡：压低对手进攻 ${fmtPct(oppMult)} xG，深度退防使我方阵地进攻调整为 ${fmtPct(userMult)} xG。`,
  recLessonId: 'mod-1'
  };
  }
 
- if (cmdKey === 'wingOverload') {
+ if (key === 'wingOverload') {
  const isCounter = oppArch === 'lowBlock';
- const userMult = isCounter ? Number((1.26 * 1.15).toFixed(3)) : 1.26;
- const oppMult = isCounter ? Number((1.10 * 0.92).toFixed(3)) : 1.10;
+ const baseU = cpl.attackLambdaMult;
+ const baseO = cpl.defenseExposureMult;
+ const userMult = isCounter ? Number((baseU * 1.15).toFixed(3)) : Number(baseU.toFixed(3));
+ const oppMult = isCounter ? Number((baseO * 0.92).toFixed(3)) : Number(baseO.toFixed(3));
  return {
  userMult,
  oppMult,
  isCounter,
  oppArch,
+ xtCoupling: cpl,
  noteEn: isCounter
- ? 'COUNTER vs Low Block: 2v1 flank overloads stretch compact 5-3-2/Catenaccio lines (+45% xG, +1% Opp xG).'
- : 'Bidirectional Risk: +26% Flank Attack xG, with +10% central transition exposure on turnovers.',
+ ? `COUNTER vs Low Block: 2v1 flank overloads lift Flank Delivery xT (+${cpl.deltaFlankPct.toFixed(1)}%) → ${fmtPct(userMult)} xG, ${fmtPct(oppMult)} Opp xG.`
+ : `xT-Coupled Risk: Flank Delivery xT +${cpl.deltaFlankPct.toFixed(1)}% lifts attack ${fmtPct(userMult)} xG, with ${fmtPct(oppMult)} central transition exposure.`,
  noteIt: isCounter
- ? 'CONTROMISURA vs Blocco Basso: Superiorità 2v1 sulle corsie allarga il Catenaccio/5-3-2 (+45% xG, +1% xG Avv.).'
- : 'Rischio Bidirezionale: +26% xG sulle fasce, ma +10% vulnerabilità nelle transizioni centrali.',
+ ? `CONTROMISURA vs Blocco Basso: Superiorità 2v1 alza xT fasce (+${cpl.deltaFlankPct.toFixed(1)}%) → ${fmtPct(userMult)} xG, ${fmtPct(oppMult)} xG Avv.`
+ : `Rischio Accoppiato xT: Corsie esterne +${cpl.deltaFlankPct.toFixed(1)}% generano ${fmtPct(userMult)} xG, con ${fmtPct(oppMult)} vulnerabilità centrale.`,
  noteCn: isCounter
- ? '战术克制（克低位铁桶）：边路 2打1 超载横向拉扯 5-3-2/链式防线（我方 +45% xG，对手仅 +1% xG）。'
- : '双向风险：边路进攻 +26% xG，但边后卫套上会暴露 +10% xG 中路转换空当。',
+ ? `战术克制（克低位铁桶）：边路 2打1 抬升传中区 xT（+${cpl.deltaFlankPct.toFixed(1)}%）→ 我方 ${fmtPct(userMult)} xG，对手 ${fmtPct(oppMult)} xG。`
+ : `空间 xT 耦合风险：边路传中区 xT +${cpl.deltaFlankPct.toFixed(1)}% 驱动进攻 ${fmtPct(userMult)} xG，套上暴露 ${fmtPct(oppMult)} xG 中路转换空当。`,
  recLessonId: 'mod-4'
  };
  }
 
- return { userMult: 1.0, oppMult: 1.0, isCounter: false, oppArch, noteEn: '', noteIt: '', noteCn: '', recLessonId: 'mod-5' };
+ return { userMult: 1.0, oppMult: 1.0, isCounter: false, oppArch, xtCoupling: cpl, noteEn: '', noteIt: '', noteCn: '', recLessonId: 'mod-5' };
  }
 
- const FALLBACK_XT_MARKOV = {"schemaVersion":"3.13-xt-markov","engine":"SpatialMarkovExpectedThreat","reference":"Singh (2018) 12x8 Absorbing Markov Value Iteration","dimensions":{"nx":12,"ny":8,"states":96},"convergence":{"iterations":28,"tolerance":1e-08,"spectralRadius":0.53243,"analyticalMaxDiff":6.392e-09,"trace":[{"iter":1,"maxDelta":0.377743369,"meanXT":0.009963},{"iter":2,"maxDelta":0.034149401,"meanXT":0.016229},{"iter":3,"maxDelta":0.011018536,"meanXT":0.020254},{"iter":4,"maxDelta":0.004944769,"meanXT":0.022867},{"iter":5,"maxDelta":0.002558595,"meanXT":0.024567},{"iter":6,"maxDelta":0.001479554,"meanXT":0.025654},{"iter":7,"maxDelta":0.000907582,"meanXT":0.02633},{"iter":8,"maxDelta":0.000573574,"meanXT":0.026738},{"iter":9,"maxDelta":0.00037602,"meanXT":0.026978},{"iter":10,"maxDelta":0.000242602,"meanXT":0.027117}]},"summary":{"minXT":0.0037,"maxXT":0.39189,"meanXT":0.02729,"ownBuildUpXT":0.00408,"zone14XT":0.0376,"halfSpaceXT":0.04097,"flankDeliveryXT":0.04204,"centralBoxPeakXT":0.39189},"regimeSummaries":{"balanced":{"zone14XT":0.0376,"flankDeliveryXT":0.04135,"maxXT":0.39189},"highPress":{"zone14XT":0.04557,"flankDeliveryXT":0.04806,"maxXT":0.41324},"catenaccio":{"zone14XT":0.04299,"flankDeliveryXT":0.04462,"maxXT":0.41561},"wingOverload":{"zone14XT":0.03622,"flankDeliveryXT":0.04788,"maxXT":0.39111}},"grid":[[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343]],"regimes":{"balanced":[[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343]],"highPress":[[0.00474,0.00562,0.00692,0.00871,0.01111,0.0141,0.01746,0.02367,0.02982,0.03875,0.04482,0.05055],[0.00479,0.00569,0.00704,0.0089,0.01138,0.01436,0.01792,0.02585,0.03194,0.04366,0.05129,0.05825],[0.00477,0.00569,0.00705,0.00896,0.0115,0.01461,0.01922,0.02701,0.03409,0.04251,0.05472,0.06702],[0.00477,0.00571,0.00707,0.00902,0.01159,0.01479,0.02041,0.02781,0.03554,0.04557,0.09191,0.41324],[0.00477,0.00571,0.00707,0.00902,0.01159,0.01479,0.02041,0.02781,0.03554,0.04557,0.09191,0.41324],[0.00477,0.00569,0.00705,0.00896,0.0115,0.01461,0.01922,0.02701,0.03409,0.04251,0.05472,0.06702],[0.00479,0.00569,0.00704,0.0089,0.01138,0.01436,0.01792,0.02585,0.03194,0.04366,0.05129,0.05825],[0.00474,0.00562,0.00692,0.00871,0.01111,0.0141,0.01746,0.02367,0.02982,0.03875,0.04482,0.05055]],"catenaccio":[[0.00593,0.00686,0.00823,0.01007,0.01243,0.01521,0.01829,0.02353,0.02979,0.0376,0.04128,0.0466],[0.00604,0.00702,0.00845,0.01037,0.0128,0.01556,0.01885,0.02608,0.03221,0.04281,0.04797,0.05471],[0.00608,0.0071,0.00857,0.01054,0.01303,0.01594,0.02063,0.02743,0.03474,0.03971,0.05099,0.06445],[0.00612,0.00717,0.00865,0.01067,0.01317,0.01623,0.02225,0.02838,0.03658,0.04299,0.09024,0.41561],[0.00612,0.00717,0.00865,0.01067,0.01317,0.01623,0.02225,0.02838,0.03658,0.04299,0.09024,0.41561],[0.00608,0.0071,0.00857,0.01054,0.01303,0.01594,0.02063,0.02743,0.03474,0.03971,0.05099,0.06445],[0.00604,0.00702,0.00845,0.01037,0.0128,0.01556,0.01885,0.02608,0.03221,0.04281,0.04797,0.05471],[0.00593,0.00686,0.00823,0.01007,0.01243,0.01521,0.01829,0.02353,0.02979,0.0376,0.04128,0.0466]],"wingOverload":[[0.00405,0.00482,0.006,0.00761,0.00983,0.01257,0.01573,0.02011,0.02536,0.03828,0.04457,0.0506],[0.00408,0.00485,0.00603,0.00763,0.00982,0.01246,0.01566,0.02104,0.02628,0.04333,0.05119,0.0585],[0.00404,0.00482,0.00597,0.00754,0.00964,0.01226,0.01611,0.02123,0.02692,0.03393,0.04569,0.0579],[0.00403,0.00481,0.00593,0.0075,0.00951,0.01216,0.01671,0.02153,0.02766,0.03622,0.08295,0.39111],[0.00403,0.00481,0.00593,0.0075,0.00951,0.01216,0.01671,0.02153,0.02766,0.03622,0.08295,0.39111],[0.00404,0.00482,0.00597,0.00754,0.00964,0.01226,0.01611,0.02123,0.02692,0.03393,0.04569,0.0579],[0.00408,0.00485,0.00603,0.00763,0.00982,0.01246,0.01566,0.02104,0.02628,0.04333,0.05119,0.0585],[0.00405,0.00482,0.006,0.00761,0.00983,0.01257,0.01573,0.02011,0.02536,0.03828,0.04457,0.0506]]}};
+ const FALLBACK_XT_MARKOV = {"schemaVersion":"3.16-xt-markov-coupled","engine":"SpatialMarkovExpectedThreat","calibrationMode":"cleanroom_parametric_prior","eventsFitted":0,"reference":"Singh (2018) 12x8 Absorbing Markov Value Iteration + Tactical DC Coupling","dimensions":{"nx":12,"ny":8,"states":96},"convergence":{"iterations":28,"tolerance":1e-08,"spectralRadius":0.53243,"analyticalMaxDiff":6.392e-09,"trace":[{"iter":1,"maxDelta":0.377743369,"meanXT":0.009963},{"iter":2,"maxDelta":0.034149401,"meanXT":0.016229},{"iter":3,"maxDelta":0.011018536,"meanXT":0.020254},{"iter":4,"maxDelta":0.004944769,"meanXT":0.022867},{"iter":5,"maxDelta":0.002558595,"meanXT":0.024567},{"iter":6,"maxDelta":0.001479554,"meanXT":0.025654},{"iter":7,"maxDelta":0.000907582,"meanXT":0.02633},{"iter":8,"maxDelta":0.000573574,"meanXT":0.026738},{"iter":9,"maxDelta":0.00037602,"meanXT":0.026978},{"iter":10,"maxDelta":0.000242602,"meanXT":0.027117}]},"summary":{"minXT":0.0037,"maxXT":0.39189,"meanXT":0.02729,"finalThirdXT":0.06295,"ownBuildUpXT":0.00408,"zone14XT":0.0376,"halfSpaceXT":0.04097,"flankDeliveryXT":0.04204,"centralBoxPeakXT":0.39189},"regimeSummaries":{"balanced":{"zone14XT":0.0376,"flankDeliveryXT":0.04135,"maxXT":0.39189},"highPress":{"zone14XT":0.04557,"flankDeliveryXT":0.04806,"maxXT":0.41324},"catenaccio":{"zone14XT":0.04299,"flankDeliveryXT":0.04462,"maxXT":0.41561},"wingOverload":{"zone14XT":0.03622,"flankDeliveryXT":0.04788,"maxXT":0.39111}},"tacticalCoupling":{"balanced":{"spatialThreatIndex":1.0,"deltaFinalThirdPct":0.0,"deltaZone14Pct":0.0,"deltaFlankPct":0.0,"attackLambdaMult":1.0,"defenseExposureMult":1.0},"highPress":{"spatialThreatIndex":1.1743,"deltaFinalThirdPct":12.56,"deltaZone14Pct":21.2,"deltaFlankPct":16.22,"attackLambdaMult":1.2875,"defenseExposureMult":1.183},"catenaccio":{"spatialThreatIndex":1.3503,"deltaFinalThirdPct":10.03,"deltaZone14Pct":14.34,"deltaFlankPct":7.92,"attackLambdaMult":0.8781,"defenseExposureMult":0.6227},"wingOverload":{"spatialThreatIndex":1.1142,"deltaFinalThirdPct":3.3,"deltaZone14Pct":-3.67,"deltaFlankPct":15.79,"attackLambdaMult":1.2113,"defenseExposureMult":1.1184}},"grid":[[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343]],"regimes":{"balanced":[[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00445,0.00552,0.00699,0.00896,0.01153,0.01621,0.02131,0.02807,0.0376,0.08466,0.39189],[0.00372,0.00444,0.0055,0.00696,0.00892,0.01141,0.01527,0.0207,0.02684,0.03458,0.04736,0.06043],[0.00373,0.00445,0.0055,0.00694,0.00887,0.01127,0.01427,0.01985,0.02519,0.03727,0.04454,0.05115],[0.0037,0.00439,0.00541,0.00682,0.00871,0.01111,0.01396,0.01829,0.02353,0.03252,0.03816,0.04343]],"highPress":[[0.00474,0.00562,0.00692,0.00871,0.01111,0.0141,0.01746,0.02367,0.02982,0.03875,0.04482,0.05055],[0.00479,0.00569,0.00704,0.0089,0.01138,0.01436,0.01792,0.02585,0.03194,0.04366,0.05129,0.05825],[0.00477,0.00569,0.00705,0.00896,0.0115,0.01461,0.01922,0.02701,0.03409,0.04251,0.05472,0.06702],[0.00477,0.00571,0.00707,0.00902,0.01159,0.01479,0.02041,0.02781,0.03554,0.04557,0.09191,0.41324],[0.00477,0.00571,0.00707,0.00902,0.01159,0.01479,0.02041,0.02781,0.03554,0.04557,0.09191,0.41324],[0.00477,0.00569,0.00705,0.00896,0.0115,0.01461,0.01922,0.02701,0.03409,0.04251,0.05472,0.06702],[0.00479,0.00569,0.00704,0.0089,0.01138,0.01436,0.01792,0.02585,0.03194,0.04366,0.05129,0.05825],[0.00474,0.00562,0.00692,0.00871,0.01111,0.0141,0.01746,0.02367,0.02982,0.03875,0.04482,0.05055]],"catenaccio":[[0.00593,0.00686,0.00823,0.01007,0.01243,0.01521,0.01829,0.02353,0.02979,0.0376,0.04128,0.0466],[0.00604,0.00702,0.00845,0.01037,0.0128,0.01556,0.01885,0.02608,0.03221,0.04281,0.04797,0.05471],[0.00608,0.0071,0.00857,0.01054,0.01303,0.01594,0.02063,0.02743,0.03474,0.03971,0.05099,0.06445],[0.00612,0.00717,0.00865,0.01067,0.01317,0.01623,0.02225,0.02838,0.03658,0.04299,0.09024,0.41561],[0.00612,0.00717,0.00865,0.01067,0.01317,0.01623,0.02225,0.02838,0.03658,0.04299,0.09024,0.41561],[0.00608,0.0071,0.00857,0.01054,0.01303,0.01594,0.02063,0.02743,0.03474,0.03971,0.05099,0.06445],[0.00604,0.00702,0.00845,0.01037,0.0128,0.01556,0.01885,0.02608,0.03221,0.04281,0.04797,0.05471],[0.00593,0.00686,0.00823,0.01007,0.01243,0.01521,0.01829,0.02353,0.02979,0.0376,0.04128,0.0466]],"wingOverload":[[0.00405,0.00482,0.006,0.00761,0.00983,0.01257,0.01573,0.02011,0.02536,0.03828,0.04457,0.0506],[0.00408,0.00485,0.00603,0.00763,0.00982,0.01246,0.01566,0.02104,0.02628,0.04333,0.05119,0.0585],[0.00404,0.00482,0.00597,0.00754,0.00964,0.01226,0.01611,0.02123,0.02692,0.03393,0.04569,0.0579],[0.00403,0.00481,0.00593,0.0075,0.00951,0.01216,0.01671,0.02153,0.02766,0.03622,0.08295,0.39111],[0.00403,0.00481,0.00593,0.0075,0.00951,0.01216,0.01671,0.02153,0.02766,0.03622,0.08295,0.39111],[0.00404,0.00482,0.00597,0.00754,0.00964,0.01226,0.01611,0.02123,0.02692,0.03393,0.04569,0.0579],[0.00408,0.00485,0.00603,0.00763,0.00982,0.01246,0.01566,0.02104,0.02628,0.04333,0.05119,0.0585],[0.00405,0.00482,0.006,0.00761,0.00983,0.01257,0.01573,0.02011,0.02536,0.03828,0.04457,0.0506]]}};
 
  async function loadXtMarkovGrid() {
  state.xtMarkov = FALLBACK_XT_MARKOV;
@@ -1954,7 +1991,7 @@
  );
  }
 
- const FALLBACK_BAYES_EUROPE = {"schemaVersion":"3.15-bayes-big5","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-24"},"totalMatches":5256,"totalLeagues":5,"uniqueClubs":119,"hyperparameters":{"xi":0.002,"priorVar":0.25,"refitStepDays":14},"pooledBacktest":{"evaluatedMatches":3504,"baselineRPS":0.20783,"bayesRPS":0.20282,"rpsImprovementPct":2.41,"baselineLogLoss":1.01286,"bayesLogLoss":0.99356,"logLossImprovementPct":1.91,"baselineBrier":0.60425,"bayesBrier":0.59259,"brierImprovementPct":1.93,"baselineECE":0.02868,"bayesECE":0.0083,"eceImprovementPct":71.06},"ablationStudy":[{"step":"1. Static Poisson Baseline","key":"static_poisson","RPS":0.20783,"LogLoss":1.01286,"Brier":0.60425,"ECE":0.02868},{"step":"2. + Dixon-Coles MLE (rho)","key":"dc_mle","RPS":0.20408,"LogLoss":0.99769,"Brier":0.59504,"ECE":0.01329},{"step":"3. + Exponential Time Decay (xi=0.002)","key":"dc_time_decay","RPS":0.20345,"LogLoss":0.99652,"Brier":0.59406,"ECE":0.01212},{"step":"4. + Empirical Bayes L2 Shrinkage (Full)","key":"bayes_dc_full","RPS":0.20282,"LogLoss":0.99357,"Brier":0.59259,"ECE":0.0083}],"leagues":{"calcio":{"schemaVersion":"3.15-bayes-big5","leagueId":"calcio","leagueName":"Serie A (Calcio Classic)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-19","end":"2026-05-24"},"totalMatches":1140,"uniqueClubs":25,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.10859,"homeAdvantage":0.10915,"rho":-0.03209,"leagueHomeAvg":1.35,"leagueAwayAvg":1.1825},"backtest":{"evaluatedMatches":760,"baselineRPS":0.20172,"bayesRPS":0.19729,"rpsImprovementPct":2.2,"baselineLogLoss":1.00804,"bayesLogLoss":0.98832,"logLossImprovementPct":1.96,"baselineBrier":0.60338,"bayesBrier":0.59076,"brierImprovementPct":2.09,"baselineECE":0.03196,"bayesECE":0.01836,"eceImprovementPct":42.55},"teams":{"AMB":{"alpha":0.66187,"beta":-0.33241,"homeGF":2.35,"homeGA":0.84,"awayGF":2.16,"awayGA":0.77,"matches":114},"BRG":{"alpha":0.33388,"beta":-0.25932,"homeGF":1.81,"homeGA":0.96,"awayGF":1.72,"awayGA":1.05,"matches":114},"CAG":{"alpha":-0.04649,"beta":0.11886,"homeGF":1.3,"homeGA":1.46,"awayGF":0.84,"awayGA":1.65,"matches":114},"CAP":{"alpha":0.32153,"beta":-0.33714,"homeGF":1.89,"homeGA":0.77,"awayGF":1.26,"awayGA":1.19,"matches":114},"COM":{"alpha":0.33399,"beta":-0.28331,"homeGF":1.66,"homeGA":1.08,"awayGF":1.34,"awayGA":1.05,"matches":76},"CRE":{"alpha":-0.28333,"beta":0.15396,"homeGF":0.95,"homeGA":1.53,"awayGF":0.74,"awayGA":1.47,"matches":38},"EMP":{"alpha":-0.26293,"beta":0.15483,"homeGF":0.66,"homeGA":1.29,"awayGF":0.97,"awayGA":1.68,"matches":76},"FEL":{"alpha":0.17766,"beta":-0.08245,"homeGF":1.49,"homeGA":0.93,"awayGF":1.32,"awayGA":1.26,"matches":114},"FLR":{"alpha":0.12857,"beta":-0.0542,"homeGF":1.58,"homeGA":1.07,"awayGF":1.26,"awayGA":1.33,"matches":114},"FRO":{"alpha":-0.03338,"beta":0.2975,"homeGF":1.47,"homeGA":1.68,"awayGF":0.84,"awayGA":1.95,"matches":38},"GEN":{"alpha":-0.05128,"beta":-0.01142,"homeGF":1.23,"homeGA":1.28,"awayGF":0.93,"awayGA":1.26,"matches":114},"LEC":{"alpha":-0.3876,"beta":0.0384,"homeGF":0.75,"homeGA":1.44,"awayGF":0.77,"awayGA":1.4,"matches":114},"MIL":{"alpha":0.27717,"beta":-0.18466,"homeGF":1.63,"homeGA":0.95,"awayGF":1.7,"awayGA":1.28,"matches":114},"MON":{"alpha":-0.28988,"beta":0.26373,"homeGF":0.95,"homeGA":1.5,"awayGF":0.82,"awayGA":1.66,"matches":76},"PAR":{"alpha":-0.23652,"beta":-0.01524,"homeGF":1.08,"homeGA":1.39,"awayGF":0.82,"awayGA":1.34,"matches":76},"PIS":{"alpha":-0.45661,"beta":0.37079,"homeGF":0.47,"homeGA":1.37,"awayGF":0.89,"awayGA":2.37,"matches":38},"PRT":{"alpha":0.26833,"beta":-0.30808,"homeGF":1.56,"homeGA":1.02,"awayGF":1.46,"awayGA":0.93,"matches":114},"SAL":{"alpha":-0.22819,"beta":0.45117,"homeGF":0.89,"homeGA":2.0,"awayGF":0.79,"awayGA":2.26,"matches":38},"SAS":{"alpha":0.0446,"beta":0.10775,"homeGF":1.26,"homeGA":1.58,"awayGF":1.08,"awayGA":1.71,"matches":76},"TBR":{"alpha":0.0867,"beta":-0.1311,"homeGF":1.46,"homeGA":1.14,"awayGF":1.19,"awayGA":1.11,"matches":114},"TOR":{"alpha":0.28889,"beta":-0.32991,"homeGF":1.61,"homeGA":0.74,"awayGF":1.42,"awayGA":1.02,"matches":114},"TRG":{"alpha":-0.02071,"beta":0.09081,"homeGF":1.09,"homeGA":0.98,"awayGF":1.0,"awayGA":1.54,"matches":114},"UDI":{"alpha":-0.00639,"beta":0.01102,"homeGF":1.07,"homeGA":1.35,"awayGF":1.09,"awayGA":1.4,"matches":114},"VEN":{"alpha":-0.24035,"beta":0.10484,"homeGF":0.89,"homeGA":1.16,"awayGF":0.79,"awayGA":1.79,"matches":38},"VER":{"alpha":-0.37952,"beta":0.1722,"homeGF":0.88,"homeGA":1.58,"awayGF":0.82,"awayGA":1.54,"matches":114}}},"albion":{"schemaVersion":"3.15-bayes-big5","leagueId":"albion","leagueName":"Premier League (Albion League)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-24"},"totalMatches":1140,"uniqueClubs":25,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.24222,"homeAdvantage":0.16892,"rho":-0.10079,"leagueHomeAvg":1.6132,"leagueAwayAvg":1.3746},"backtest":{"evaluatedMatches":760,"baselineRPS":0.20839,"bayesRPS":0.20465,"rpsImprovementPct":1.79,"baselineLogLoss":1.01912,"bayesLogLoss":1.0023,"logLossImprovementPct":1.65,"baselineBrier":0.60925,"bayesBrier":0.60022,"brierImprovementPct":1.48,"baselineECE":0.03872,"bayesECE":0.01664,"eceImprovementPct":57.02},"teams":{"BDF":{"alpha":0.02653,"beta":0.35919,"homeGF":1.47,"homeGA":1.95,"awayGF":1.26,"awayGA":2.53,"matches":38},"DOR":{"alpha":0.13567,"beta":-0.08952,"homeGF":1.39,"homeGA":1.12,"awayGF":1.6,"awayGA":1.81,"matches":114},"ELH":{"alpha":-0.02967,"beta":0.10001,"homeGF":1.42,"homeGA":1.61,"awayGF":1.25,"awayGA":1.91,"matches":114},"EML":{"alpha":-0.42222,"beta":0.30365,"homeGF":0.79,"homeGA":1.79,"awayGF":0.95,"awayGA":2.42,"matches":38},"HMP":{"alpha":-0.56835,"beta":0.38298,"homeGF":0.68,"homeGA":2.47,"awayGF":0.68,"awayGA":2.05,"matches":38},"LAN":{"alpha":-0.22985,"beta":0.24522,"homeGF":0.97,"homeGA":1.89,"awayGF":1.11,"awayGA":2.13,"matches":76},"MCB":{"alpha":0.42088,"beta":-0.41245,"homeGF":2.44,"homeGA":0.93,"awayGF":1.86,"awayGA":1.05,"matches":114},"MCR":{"alpha":0.18815,"beta":-0.10215,"homeGF":1.63,"homeGA":1.4,"awayGF":1.35,"awayGA":1.44,"matches":114},"MDL":{"alpha":0.1705,"beta":-0.1038,"homeGF":2.0,"homeGA":1.23,"awayGF":1.33,"awayGA":1.6,"matches":114},"MRB":{"alpha":-0.10442,"beta":-0.17679,"homeGF":1.3,"homeGA":1.19,"awayGF":0.96,"awayGA":1.35,"matches":114},"MRY":{"alpha":0.35975,"beta":-0.14349,"homeGF":2.19,"homeGA":0.93,"awayGF":1.93,"awayGA":1.44,"matches":114},"NLR":{"alpha":0.34213,"beta":-0.63645,"homeGF":2.18,"homeGA":0.77,"awayGF":1.88,"awayGA":0.81,"matches":114},"NLW":{"alpha":0.07684,"beta":0.05907,"homeGF":1.67,"homeGA":1.63,"awayGF":1.6,"awayGA":1.58,"matches":114},"SHR":{"alpha":0.04117,"beta":-0.11728,"homeGF":1.28,"homeGA":1.21,"awayGF":1.44,"awayGA":1.67,"matches":114},"SLD":{"alpha":-0.05694,"beta":-0.08012,"homeGF":1.4,"homeGA":1.32,"awayGF":1.21,"awayGA":1.49,"matches":114},"SSX":{"alpha":0.10221,"beta":-0.10022,"homeGF":1.58,"homeGA":1.28,"awayGF":1.46,"awayGA":1.65,"matches":114},"SUF":{"alpha":-0.31366,"beta":0.36007,"homeGF":0.74,"homeGA":2.32,"awayGF":1.16,"awayGA":2.0,"matches":38},"SYK":{"alpha":-0.28376,"beta":0.52979,"homeGF":1.0,"homeGA":3.0,"awayGF":0.84,"awayGA":2.47,"matches":38},"THM":{"alpha":0.15037,"beta":-0.04267,"homeGF":1.79,"homeGA":1.58,"awayGF":1.32,"awayGA":1.47,"matches":114},"TYN":{"alpha":0.21422,"beta":-0.04871,"homeGF":2.19,"homeGA":1.26,"awayGF":1.42,"awayGA":1.61,"matches":114},"WLB":{"alpha":0.18854,"beta":-0.09796,"homeGF":1.84,"homeGA":1.21,"awayGF":1.65,"awayGA":1.56,"matches":114},"WLF":{"alpha":-0.01775,"beta":-0.09291,"homeGF":1.54,"homeGA":1.3,"awayGF":1.19,"awayGA":1.61,"matches":114},"WMD":{"alpha":-0.27332,"beta":0.12866,"homeGF":1.26,"homeGA":1.68,"awayGF":1.04,"awayGA":1.86,"matches":114},"WRS":{"alpha":-0.13355,"beta":-0.16634,"homeGF":1.32,"homeGA":1.05,"awayGF":0.89,"awayGA":1.47,"matches":38},"YRK":{"alpha":0.01653,"beta":-0.06246,"homeGF":1.53,"homeGA":1.11,"awayGF":1.05,"awayGA":1.84,"matches":38}}},"iberia":{"schemaVersion":"3.15-bayes-big5","leagueId":"iberia","leagueName":"La Liga (Iberia Cup)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-24"},"totalMatches":1140,"uniqueClubs":26,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.07682,"homeAdvantage":0.29412,"rho":0.01249,"leagueHomeAvg":1.5035,"leagueAwayAvg":1.1491},"backtest":{"evaluatedMatches":760,"baselineRPS":0.20541,"bayesRPS":0.19976,"rpsImprovementPct":2.75,"baselineLogLoss":1.00145,"bayesLogLoss":0.98156,"logLossImprovementPct":1.99,"baselineBrier":0.59511,"bayesBrier":0.58299,"brierImprovementPct":2.04,"baselineECE":0.02208,"bayesECE":0.02436,"eceImprovementPct":-10.33},"teams":{"ALM":{"alpha":-0.02288,"beta":0.28042,"homeGF":1.16,"homeGA":1.89,"awayGF":1.11,"awayGA":2.05,"matches":38},"ALV":{"alpha":-0.08399,"beta":-0.01614,"homeGF":1.09,"homeGA":1.07,"awayGF":0.98,"awayGA":1.56,"matches":114},"AND":{"alpha":0.21913,"beta":-0.07715,"homeGF":1.63,"homeGA":1.04,"awayGF":1.25,"awayGA":1.47,"matches":114},"AST":{"alpha":-0.48646,"beta":0.08814,"homeGF":0.47,"homeGA":0.95,"awayGF":0.89,"awayGA":2.21,"matches":38},"BAR":{"alpha":-0.08726,"beta":-0.0002,"homeGF":1.16,"homeGA":1.16,"awayGF":1.03,"awayGA":1.63,"matches":76},"BLR":{"alpha":-0.08392,"beta":-0.03933,"homeGF":1.19,"homeGA":1.02,"awayGF":0.82,"awayGA":1.53,"matches":114},"BSQ":{"alpha":0.05073,"beta":-0.11214,"homeGF":1.68,"homeGA":0.91,"awayGF":1.09,"awayGA":1.26,"matches":114},"CAT":{"alpha":0.68743,"beta":-0.29359,"homeGF":2.67,"homeGA":0.89,"awayGF":2.18,"awayGA":1.19,"matches":114},"CDZ":{"alpha":-0.4439,"beta":0.03602,"homeGF":0.84,"homeGA":1.0,"awayGF":0.53,"awayGA":1.89,"matches":38},"CNR":{"alpha":-0.21746,"beta":0.0672,"homeGF":1.08,"homeGA":1.29,"awayGF":0.84,"awayGA":1.55,"matches":76},"ELC":{"alpha":0.08392,"beta":0.07461,"homeGF":1.58,"homeGA":1.0,"awayGF":1.0,"awayGA":2.0,"matches":38},"GAL":{"alpha":0.16897,"beta":-0.02414,"homeGF":1.44,"homeGA":1.26,"awayGF":1.33,"awayGA":1.58,"matches":114},"GIR":{"alpha":0.01533,"beta":0.01452,"homeGF":1.77,"homeGA":1.35,"awayGF":1.18,"awayGA":1.47,"matches":114},"GRN":{"alpha":-0.17178,"beta":0.35313,"homeGF":1.26,"homeGA":1.68,"awayGF":0.74,"awayGA":2.47,"matches":38},"GTF":{"alpha":-0.30256,"beta":-0.27898,"homeGF":0.93,"homeGA":1.0,"awayGF":0.96,"awayGA":1.3,"matches":114},"LEV":{"alpha":0.43031,"beta":-0.03374,"homeGF":2.23,"homeGA":1.37,"awayGF":1.42,"awayGA":1.47,"matches":114},"LGN":{"alpha":-0.13053,"beta":0.0508,"homeGF":1.21,"homeGA":1.42,"awayGF":0.84,"awayGA":1.53,"matches":38},"LVT":{"alpha":0.05117,"beta":0.10836,"homeGF":1.37,"homeGA":1.47,"awayGF":1.11,"awayGA":1.74,"matches":38},"MAD":{"alpha":0.50795,"beta":-0.37605,"homeGF":2.42,"homeGA":0.77,"awayGF":1.82,"awayGA":0.96,"matches":114},"MTR":{"alpha":0.32381,"beta":-0.22859,"homeGF":2.16,"homeGA":0.95,"awayGF":1.35,"awayGA":1.11,"matches":114},"NVN":{"alpha":-0.02464,"beta":0.07035,"homeGF":1.19,"homeGA":1.32,"awayGF":1.19,"awayGA":1.65,"matches":114},"NVR":{"alpha":-0.00206,"beta":-0.02767,"homeGF":1.46,"homeGA":1.28,"awayGF":0.95,"awayGA":1.49,"matches":114},"SNS":{"alpha":0.12347,"beta":0.03893,"homeGF":1.46,"homeGA":1.25,"awayGF":1.09,"awayGA":1.32,"matches":114},"TUR":{"alpha":0.00091,"beta":-0.01474,"homeGF":1.28,"homeGA":1.0,"awayGF":1.0,"awayGA":1.7,"matches":114},"VLC":{"alpha":-0.14536,"beta":-0.17697,"homeGF":1.16,"homeGA":1.18,"awayGF":0.79,"awayGA":1.23,"matches":114},"VLD":{"alpha":-0.46032,"beta":0.51306,"homeGF":0.58,"homeGA":1.68,"awayGF":0.79,"awayGA":3.05,"matches":38}}},"rheinland":{"schemaVersion":"3.15-bayes-big5","leagueId":"rheinland","leagueName":"Bundesliga (Rheinland)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-18","end":"2026-05-16"},"totalMatches":918,"uniqueClubs":21,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.32248,"homeAdvantage":0.17087,"rho":-0.06873,"leagueHomeAvg":1.7386,"leagueAwayAvg":1.4575},"backtest":{"evaluatedMatches":612,"baselineRPS":0.21197,"bayesRPS":0.20498,"rpsImprovementPct":3.3,"baselineLogLoss":1.02941,"bayesLogLoss":1.00417,"logLossImprovementPct":2.45,"baselineBrier":0.61201,"bayesBrier":0.59727,"brierImprovementPct":2.41,"baselineECE":0.0458,"bayesECE":0.02391,"eceImprovementPct":47.79},"teams":{"ALR":{"alpha":-0.06554,"beta":0.10424,"homeGF":1.43,"homeGA":1.71,"awayGF":1.35,"awayGA":1.8,"matches":102},"AUG":{"alpha":-0.14788,"beta":0.01157,"homeGF":1.35,"homeGA":1.45,"awayGF":1.2,"awayGA":1.92,"matches":102},"BCH":{"alpha":-0.30583,"beta":0.18767,"homeGF":1.24,"homeGA":1.82,"awayGF":0.97,"awayGA":2.32,"matches":68},"BDR":{"alpha":0.17553,"beta":0.06345,"homeGF":1.78,"homeGA":1.73,"awayGF":1.69,"awayGA":1.92,"matches":102},"BLK":{"alpha":0.00138,"beta":0.00246,"homeGF":1.82,"homeGA":1.53,"awayGF":1.02,"awayGA":1.76,"matches":102},"DRM":{"alpha":-0.44257,"beta":0.37295,"homeGF":0.88,"homeGA":2.59,"awayGF":0.88,"awayGA":2.47,"matches":34},"ELB":{"alpha":-0.17098,"beta":-0.03481,"homeGF":1.47,"homeGA":1.29,"awayGF":0.88,"awayGA":1.88,"matches":34},"HDH":{"alpha":-0.15973,"beta":0.15886,"homeGF":1.29,"homeGA":1.88,"awayGF":1.22,"awayGA":1.86,"matches":102},"ISR":{"alpha":0.76893,"beta":-0.32846,"homeGF":3.41,"homeGA":0.92,"awayGF":2.76,"awayGA":1.29,"matches":102},"KIL":{"alpha":0.00057,"beta":0.31961,"homeGF":1.41,"homeGA":2.41,"awayGF":1.47,"awayGA":2.29,"matches":34},"KLN":{"alpha":-0.09297,"beta":0.11572,"homeGF":1.32,"homeGA":1.71,"awayGF":0.94,"awayGA":1.91,"matches":68},"MNE":{"alpha":0.18774,"beta":0.02922,"homeGF":1.94,"homeGA":1.37,"awayGF":1.59,"awayGA":1.78,"matches":102},"MNZ":{"alpha":-0.05992,"beta":-0.12806,"homeGF":1.33,"homeGA":1.2,"awayGF":1.37,"awayGA":1.69,"matches":102},"NRW":{"alpha":-0.03836,"beta":-0.00693,"homeGF":1.57,"homeGA":1.49,"awayGF":1.43,"awayGA":1.98,"matches":102},"RHR":{"alpha":0.3254,"beta":-0.31438,"homeGF":2.37,"homeGA":1.12,"awayGF":1.73,"awayGA":1.39,"matches":102},"RHW":{"alpha":0.3401,"beta":-0.24386,"homeGF":2.37,"homeGA":1.02,"awayGF":2.12,"awayGA":1.22,"matches":102},"SPW":{"alpha":-0.20061,"beta":-3e-05,"homeGF":1.29,"homeGA":1.55,"awayGF":0.9,"awayGA":1.73,"matches":102},"STP":{"alpha":-0.53742,"beta":-0.0553,"homeGF":0.79,"homeGA":1.47,"awayGF":0.88,"awayGA":1.5,"matches":68},"SWB":{"alpha":0.33974,"beta":-0.12103,"homeGF":2.25,"homeGA":1.14,"awayGF":1.92,"awayGA":1.63,"matches":102},"SXY":{"alpha":0.23378,"beta":-0.15056,"homeGF":2.22,"homeGA":1.08,"awayGF":1.63,"awayGA":1.55,"matches":102},"WSR":{"alpha":-0.15135,"beta":0.01316,"homeGF":1.35,"homeGA":1.63,"awayGF":1.37,"awayGA":1.73,"matches":102}}},"gallia":{"schemaVersion":"3.15-bayes-big5","leagueId":"gallia","leagueName":"Ligue 1 (Gallia Pro)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-17"},"totalMatches":918,"uniqueClubs":22,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.19672,"homeAdvantage":0.19007,"rho":-0.05064,"leagueHomeAvg":1.5458,"leagueAwayAvg":1.2865},"backtest":{"evaluatedMatches":612,"baselineRPS":0.2136,"bayesRPS":0.20906,"rpsImprovementPct":2.13,"baselineLogLoss":1.00868,"bayesLogLoss":0.99353,"logLossImprovementPct":1.5,"baselineBrier":0.6027,"bayesBrier":0.59263,"brierImprovementPct":1.67,"baselineECE":0.02872,"bayesECE":0.01984,"eceImprovementPct":30.92},"teams":{"ALS":{"alpha":0.20564,"beta":-0.04018,"homeGF":1.67,"homeGA":1.22,"awayGF":1.31,"awayGA":1.55,"matches":102},"ANJ":{"alpha":-0.39052,"beta":-0.01203,"homeGF":1.06,"homeGA":1.56,"awayGF":0.74,"awayGA":1.41,"matches":68},"ART":{"alpha":0.22885,"beta":-0.26222,"homeGF":1.59,"homeGA":1.04,"awayGF":1.41,"awayGA":1.14,"matches":102},"AUV":{"alpha":-0.40124,"beta":0.17828,"homeGF":0.82,"homeGA":1.59,"awayGF":0.71,"awayGA":1.94,"matches":34},"AZR":{"alpha":0.01165,"beta":0.01183,"homeGF":1.53,"homeGA":1.04,"awayGF":1.27,"awayGA":1.51,"matches":102},"BRT":{"alpha":0.23945,"beta":0.01349,"homeGF":1.75,"homeGA":1.18,"awayGF":1.45,"awayGA":1.69,"matches":102},"BRY":{"alpha":-0.10601,"beta":-0.09589,"homeGF":1.24,"homeGA":1.0,"awayGF":1.18,"awayGA":1.79,"matches":68},"CHP":{"alpha":-0.26598,"beta":-0.05394,"homeGF":1.06,"homeGA":1.26,"awayGF":1.15,"awayGA":1.5,"matches":68},"FIN":{"alpha":0.05024,"beta":0.07639,"homeGF":1.65,"homeGA":1.14,"awayGF":1.25,"awayGA":1.76,"matches":102},"FLN":{"alpha":0.11097,"beta":-0.32084,"homeGF":1.75,"homeGA":0.96,"awayGF":1.31,"awayGA":1.14,"matches":102},"FOR":{"alpha":-0.06783,"beta":0.41817,"homeGF":1.41,"homeGA":1.94,"awayGF":0.88,"awayGA":2.59,"matches":34},"GAR":{"alpha":0.01681,"beta":-0.08322,"homeGF":1.29,"homeGA":1.39,"awayGF":1.31,"awayGA":1.25,"matches":102},"LOI":{"alpha":-0.33189,"beta":0.02213,"homeGF":1.06,"homeGA":1.47,"awayGF":0.86,"awayGA":1.65,"matches":102},"LRN":{"alpha":-0.26654,"beta":0.35371,"homeGF":0.94,"homeGA":1.74,"awayGF":1.03,"awayGA":2.21,"matches":68},"LUT":{"alpha":0.5468,"beta":-0.39648,"homeGF":2.51,"homeGA":0.98,"awayGF":2.33,"awayGA":0.92,"matches":102},"MNC":{"alpha":0.32651,"beta":0.00164,"homeGF":1.98,"homeGA":1.04,"awayGF":1.76,"awayGA":1.65,"matches":102},"MRH":{"alpha":0.06797,"beta":0.04896,"homeGF":1.68,"homeGA":1.62,"awayGF":1.0,"awayGA":1.82,"matches":68},"NRM":{"alpha":-0.22191,"beta":0.03069,"homeGF":1.04,"homeGA":1.53,"awayGF":1.04,"awayGA":1.61,"matches":102},"OCC":{"alpha":-0.40148,"beta":0.30782,"homeGF":1.09,"homeGA":1.88,"awayGF":0.85,"awayGA":1.85,"matches":68},"PHO":{"alpha":0.33528,"beta":-0.05563,"homeGF":2.22,"homeGA":1.1,"awayGF":1.49,"awayGA":1.51,"matches":102},"RHO":{"alpha":0.23492,"beta":-0.09511,"homeGF":1.8,"homeGA":1.33,"awayGF":1.47,"awayGA":1.43,"matches":102},"SEN":{"alpha":0.07829,"beta":-0.04477,"homeGF":1.65,"homeGA":1.59,"awayGF":1.12,"awayGA":1.35,"matches":34}}}}};
+ const FALLBACK_BAYES_EUROPE = {"schemaVersion":"3.16-bayes-big5-ci","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-24"},"totalMatches":5256,"totalLeagues":5,"uniqueClubs":119,"hyperparameters":{"xi":0.002,"priorVar":0.25,"refitStepDays":14},"pooledBacktest":{"evaluatedMatches":3504,"baselineRPS":0.20783,"bayesRPS":0.20282,"rpsImprovementPct":2.41,"baselineLogLoss":1.01286,"bayesLogLoss":0.99357,"logLossImprovementPct":1.9,"baselineBrier":0.60425,"bayesBrier":0.59259,"brierImprovementPct":1.93,"baselineECE":0.02868,"bayesECE":0.00813,"eceImprovementPct":71.65},"ablationStudy":[{"step":"1. Static Poisson Baseline","key":"static_poisson","RPS":0.20783,"LogLoss":1.01286,"Brier":0.60425,"ECE":0.02868},{"step":"2. + Dixon-Coles MLE (rho)","key":"dc_mle","RPS":0.20409,"LogLoss":0.99776,"Brier":0.59508,"ECE":0.01338},{"step":"3. + Exponential Time Decay (xi=0.002)","key":"dc_time_decay","RPS":0.20347,"LogLoss":0.99664,"Brier":0.59413,"ECE":0.01199},{"step":"4. + Empirical Bayes L2 Shrinkage (Full)","key":"bayes_dc_full","RPS":0.20282,"LogLoss":0.99357,"Brier":0.59259,"ECE":0.00813}],"leagues":{"calcio":{"schemaVersion":"3.16-bayes-big5-ci","leagueId":"calcio","leagueName":"Serie A (Calcio Classic)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-19","end":"2026-05-24"},"totalMatches":1140,"uniqueClubs":25,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.1087,"homeAdvantage":0.10907,"rho":-0.03205,"leagueHomeAvg":1.35,"leagueAwayAvg":1.1825},"backtest":{"evaluatedMatches":760,"baselineRPS":0.20172,"bayesRPS":0.19729,"rpsImprovementPct":2.2,"baselineLogLoss":1.00804,"bayesLogLoss":0.98832,"logLossImprovementPct":1.96,"baselineBrier":0.60338,"bayesBrier":0.59075,"brierImprovementPct":2.09,"baselineECE":0.03196,"bayesECE":0.01836,"eceImprovementPct":42.55},"teams":{"AMB":{"alpha":0.66186,"beta":-0.33245,"homeGF":2.35,"homeGA":0.84,"awayGF":2.16,"awayGA":0.77,"matches":114,"alphaCI95":0.23318,"betaCI95":0.27138},"BRG":{"alpha":0.33387,"beta":-0.25935,"homeGF":1.81,"homeGA":0.96,"awayGF":1.72,"awayGA":1.05,"matches":114,"alphaCI95":0.24422,"betaCI95":0.26562},"CAG":{"alpha":-0.0465,"beta":0.11882,"homeGF":1.3,"homeGA":1.46,"awayGF":0.84,"awayGA":1.65,"matches":114,"alphaCI95":0.26197,"betaCI95":0.24659},"CAP":{"alpha":0.32152,"beta":-0.33719,"homeGF":1.89,"homeGA":0.77,"awayGF":1.26,"awayGA":1.19,"matches":114,"alphaCI95":0.24466,"betaCI95":0.26999},"COM":{"alpha":0.334,"beta":-0.28335,"homeGF":1.66,"homeGA":1.08,"awayGF":1.34,"awayGA":1.05,"matches":76,"alphaCI95":0.25027,"betaCI95":0.2761},"CRE":{"alpha":-0.2834,"beta":0.1539,"homeGF":0.95,"homeGA":1.53,"awayGF":0.74,"awayGA":1.47,"matches":38,"alphaCI95":0.31561,"betaCI95":0.27146},"EMP":{"alpha":-0.26293,"beta":0.15479,"homeGF":0.66,"homeGA":1.29,"awayGF":0.97,"awayGA":1.68,"matches":76,"alphaCI95":0.34486,"betaCI95":0.29476},"FEL":{"alpha":0.17766,"beta":-0.08249,"homeGF":1.49,"homeGA":0.93,"awayGF":1.32,"awayGA":1.26,"matches":114,"alphaCI95":0.25086,"betaCI95":0.25567},"FLR":{"alpha":0.12856,"beta":-0.05424,"homeGF":1.58,"homeGA":1.07,"awayGF":1.26,"awayGA":1.33,"matches":114,"alphaCI95":0.25306,"betaCI95":0.25456},"FRO":{"alpha":-0.03329,"beta":0.29759,"homeGF":1.47,"homeGA":1.68,"awayGF":0.84,"awayGA":1.95,"matches":38,"alphaCI95":0.45523,"betaCI95":0.39597},"GEN":{"alpha":-0.05129,"beta":-0.01147,"homeGF":1.23,"homeGA":1.28,"awayGF":0.93,"awayGA":1.26,"matches":114,"alphaCI95":0.26201,"betaCI95":0.25234},"LEC":{"alpha":-0.38767,"beta":0.03836,"homeGF":0.75,"homeGA":1.44,"awayGF":0.77,"awayGA":1.4,"matches":114,"alphaCI95":0.28163,"betaCI95":0.24935},"MIL":{"alpha":0.27717,"beta":-0.18471,"homeGF":1.63,"homeGA":0.95,"awayGF":1.7,"awayGA":1.28,"matches":114,"alphaCI95":0.24635,"betaCI95":0.2614},"MON":{"alpha":-0.28987,"beta":0.26371,"homeGF":0.95,"homeGA":1.5,"awayGF":0.82,"awayGA":1.66,"matches":76,"alphaCI95":0.34871,"betaCI95":0.28648},"PAR":{"alpha":-0.23656,"beta":-0.01528,"homeGF":1.08,"homeGA":1.39,"awayGF":0.82,"awayGA":1.34,"matches":76,"alphaCI95":0.28185,"betaCI95":0.25856},"PIS":{"alpha":-0.45649,"beta":0.37076,"homeGF":0.47,"homeGA":1.37,"awayGF":0.89,"awayGA":2.37,"matches":38,"alphaCI95":0.33298,"betaCI95":0.25926},"PRT":{"alpha":0.26833,"beta":-0.30811,"homeGF":1.56,"homeGA":1.02,"awayGF":1.46,"awayGA":0.93,"matches":114,"alphaCI95":0.24654,"betaCI95":0.26852},"SAL":{"alpha":-0.2281,"beta":0.45124,"homeGF":0.89,"homeGA":2.0,"awayGF":0.79,"awayGA":2.26,"matches":38,"alphaCI95":0.4868,"betaCI95":0.37485},"SAS":{"alpha":0.04463,"beta":0.10771,"homeGF":1.26,"homeGA":1.58,"awayGF":1.08,"awayGA":1.71,"matches":76,"alphaCI95":0.27501,"betaCI95":0.26286},"TBR":{"alpha":0.08669,"beta":-0.13115,"homeGF":1.46,"homeGA":1.14,"awayGF":1.19,"awayGA":1.11,"matches":114,"alphaCI95":0.25477,"betaCI95":0.25808},"TOR":{"alpha":0.28888,"beta":-0.32996,"homeGF":1.61,"homeGA":0.74,"awayGF":1.42,"awayGA":1.02,"matches":114,"alphaCI95":0.24571,"betaCI95":0.26976},"TRG":{"alpha":-0.02073,"beta":0.09077,"homeGF":1.09,"homeGA":0.98,"awayGF":1.0,"awayGA":1.54,"matches":114,"alphaCI95":0.26067,"betaCI95":0.248},"UDI":{"alpha":-0.0064,"beta":0.01097,"homeGF":1.07,"homeGA":1.35,"awayGF":1.09,"awayGA":1.4,"matches":114,"alphaCI95":0.25959,"betaCI95":0.25132},"VEN":{"alpha":-0.24038,"beta":0.10483,"homeGF":0.89,"homeGA":1.16,"awayGF":0.79,"awayGA":1.79,"matches":38,"alphaCI95":0.38934,"betaCI95":0.33299},"VER":{"alpha":-0.37958,"beta":0.17215,"homeGF":0.88,"homeGA":1.58,"awayGF":0.82,"awayGA":1.54,"matches":114,"alphaCI95":0.28172,"betaCI95":0.24377}}},"albion":{"schemaVersion":"3.16-bayes-big5-ci","leagueId":"albion","leagueName":"Premier League (Albion League)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-24"},"totalMatches":1140,"uniqueClubs":25,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.24221,"homeAdvantage":0.16897,"rho":-0.10084,"leagueHomeAvg":1.6132,"leagueAwayAvg":1.3746},"backtest":{"evaluatedMatches":760,"baselineRPS":0.20839,"bayesRPS":0.20465,"rpsImprovementPct":1.79,"baselineLogLoss":1.01912,"bayesLogLoss":1.0023,"logLossImprovementPct":1.65,"baselineBrier":0.60925,"bayesBrier":0.60021,"brierImprovementPct":1.48,"baselineECE":0.03872,"bayesECE":0.01664,"eceImprovementPct":57.02},"teams":{"BDF":{"alpha":0.02692,"beta":0.35926,"homeGF":1.47,"homeGA":1.95,"awayGF":1.26,"awayGA":2.53,"matches":38,"alphaCI95":0.42427,"betaCI95":0.36483},"DOR":{"alpha":0.13556,"beta":-0.08945,"homeGF":1.39,"homeGA":1.12,"awayGF":1.6,"awayGA":1.81,"matches":114,"alphaCI95":0.2462,"betaCI95":0.24866},"ELH":{"alpha":-0.02971,"beta":0.09998,"homeGF":1.42,"homeGA":1.61,"awayGF":1.25,"awayGA":1.91,"matches":114,"alphaCI95":0.25339,"betaCI95":0.24067},"EML":{"alpha":-0.42213,"beta":0.30365,"homeGF":0.79,"homeGA":1.79,"awayGF":0.95,"awayGA":2.42,"matches":38,"alphaCI95":0.38691,"betaCI95":0.30084},"HMP":{"alpha":-0.56851,"beta":0.38301,"homeGF":0.68,"homeGA":2.47,"awayGF":0.68,"awayGA":2.05,"matches":38,"alphaCI95":0.40778,"betaCI95":0.295},"LAN":{"alpha":-0.22979,"beta":0.24523,"homeGF":0.97,"homeGA":1.89,"awayGF":1.11,"awayGA":2.13,"matches":76,"alphaCI95":0.28473,"betaCI95":0.24764},"MCB":{"alpha":0.42077,"beta":-0.41256,"homeGF":2.44,"homeGA":0.93,"awayGF":1.86,"awayGA":1.05,"matches":114,"alphaCI95":0.23536,"betaCI95":0.26501},"MCR":{"alpha":0.18805,"beta":-0.10211,"homeGF":1.63,"homeGA":1.4,"awayGF":1.35,"awayGA":1.44,"matches":114,"alphaCI95":0.24375,"betaCI95":0.24893},"MDL":{"alpha":0.1704,"beta":-0.10374,"homeGF":2.0,"homeGA":1.23,"awayGF":1.33,"awayGA":1.6,"matches":114,"alphaCI95":0.24451,"betaCI95":0.24886},"MRB":{"alpha":-0.10442,"beta":-0.17669,"homeGF":1.3,"homeGA":1.19,"awayGF":0.96,"awayGA":1.35,"matches":114,"alphaCI95":0.25601,"betaCI95":0.25139},"MRY":{"alpha":0.35966,"beta":-0.14343,"homeGF":2.19,"homeGA":0.93,"awayGF":1.93,"awayGA":1.44,"matches":114,"alphaCI95":0.23775,"betaCI95":0.25139},"NLR":{"alpha":0.34205,"beta":-0.63621,"homeGF":2.18,"homeGA":0.77,"awayGF":1.88,"awayGA":0.81,"matches":114,"alphaCI95":0.23762,"betaCI95":0.27793},"NLW":{"alpha":0.07679,"beta":0.05901,"homeGF":1.67,"homeGA":1.63,"awayGF":1.6,"awayGA":1.58,"matches":114,"alphaCI95":0.24847,"betaCI95":0.24224},"SHR":{"alpha":0.0411,"beta":-0.11726,"homeGF":1.28,"homeGA":1.21,"awayGF":1.44,"awayGA":1.67,"matches":114,"alphaCI95":0.24961,"betaCI95":0.2494},"SLD":{"alpha":-0.05697,"beta":-0.08006,"homeGF":1.4,"homeGA":1.32,"awayGF":1.21,"awayGA":1.49,"matches":114,"alphaCI95":0.25467,"betaCI95":0.24751},"SSX":{"alpha":0.10211,"beta":-0.10014,"homeGF":1.58,"homeGA":1.28,"awayGF":1.46,"awayGA":1.65,"matches":114,"alphaCI95":0.24709,"betaCI95":0.24903},"SUF":{"alpha":-0.31352,"beta":0.36018,"homeGF":0.74,"homeGA":2.32,"awayGF":1.16,"awayGA":2.0,"matches":38,"alphaCI95":0.37412,"betaCI95":0.29735},"SYK":{"alpha":-0.28281,"beta":0.53021,"homeGF":1.0,"homeGA":3.0,"awayGF":0.84,"awayGA":2.47,"matches":38,"alphaCI95":0.47134,"betaCI95":0.34527},"THM":{"alpha":0.15025,"beta":-0.04261,"homeGF":1.79,"homeGA":1.58,"awayGF":1.32,"awayGA":1.47,"matches":114,"alphaCI95":0.24583,"betaCI95":0.2468},"TYN":{"alpha":0.21412,"beta":-0.04867,"homeGF":2.19,"homeGA":1.26,"awayGF":1.42,"awayGA":1.61,"matches":114,"alphaCI95":0.24297,"betaCI95":0.24693},"WLB":{"alpha":0.18844,"beta":-0.09791,"homeGF":1.84,"homeGA":1.21,"awayGF":1.65,"awayGA":1.56,"matches":114,"alphaCI95":0.24384,"betaCI95":0.24879},"WLF":{"alpha":-0.01782,"beta":-0.09287,"homeGF":1.54,"homeGA":1.3,"awayGF":1.19,"awayGA":1.61,"matches":114,"alphaCI95":0.25216,"betaCI95":0.2481},"WMD":{"alpha":-0.27355,"beta":0.12862,"homeGF":1.26,"homeGA":1.68,"awayGF":1.04,"awayGA":1.86,"matches":114,"alphaCI95":0.26523,"betaCI95":0.23938},"WRS":{"alpha":-0.13339,"beta":-0.16642,"homeGF":1.32,"homeGA":1.05,"awayGF":0.89,"awayGA":1.47,"matches":38,"alphaCI95":0.29234,"betaCI95":0.28044},"YRK":{"alpha":0.01638,"beta":-0.0625,"homeGF":1.53,"homeGA":1.11,"awayGF":1.05,"awayGA":1.84,"matches":38,"alphaCI95":0.2822,"betaCI95":0.27476}}},"iberia":{"schemaVersion":"3.16-bayes-big5-ci","leagueId":"iberia","leagueName":"La Liga (Iberia Cup)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-24"},"totalMatches":1140,"uniqueClubs":26,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.07689,"homeAdvantage":0.29411,"rho":0.01246,"leagueHomeAvg":1.5035,"leagueAwayAvg":1.1491},"backtest":{"evaluatedMatches":760,"baselineRPS":0.20541,"bayesRPS":0.19976,"rpsImprovementPct":2.75,"baselineLogLoss":1.00145,"bayesLogLoss":0.98156,"logLossImprovementPct":1.99,"baselineBrier":0.59511,"bayesBrier":0.58299,"brierImprovementPct":2.04,"baselineECE":0.02208,"bayesECE":0.02436,"eceImprovementPct":-10.33},"teams":{"ALM":{"alpha":-0.02295,"beta":0.28035,"homeGF":1.16,"homeGA":1.89,"awayGF":1.11,"awayGA":2.05,"matches":38,"alphaCI95":0.45004,"betaCI95":0.38594},"ALV":{"alpha":-0.08396,"beta":-0.0162,"homeGF":1.09,"homeGA":1.07,"awayGF":0.98,"awayGA":1.56,"matches":114,"alphaCI95":0.2608,"betaCI95":0.24612},"AND":{"alpha":0.21909,"beta":-0.07718,"homeGF":1.63,"homeGA":1.04,"awayGF":1.25,"awayGA":1.47,"matches":114,"alphaCI95":0.24688,"betaCI95":0.24938},"AST":{"alpha":-0.48648,"beta":0.08811,"homeGF":0.47,"homeGA":0.95,"awayGF":0.89,"awayGA":2.21,"matches":38,"alphaCI95":0.32896,"betaCI95":0.26702},"BAR":{"alpha":-0.08728,"beta":-0.00027,"homeGF":1.16,"homeGA":1.16,"awayGF":1.03,"awayGA":1.63,"matches":76,"alphaCI95":0.26898,"betaCI95":0.25162},"BLR":{"alpha":-0.0839,"beta":-0.03938,"homeGF":1.19,"homeGA":1.02,"awayGF":0.82,"awayGA":1.53,"matches":114,"alphaCI95":0.26056,"betaCI95":0.24733},"BSQ":{"alpha":0.05073,"beta":-0.11217,"homeGF":1.68,"homeGA":0.91,"awayGF":1.09,"awayGA":1.26,"matches":114,"alphaCI95":0.25421,"betaCI95":0.25049},"CAT":{"alpha":0.68741,"beta":-0.29362,"homeGF":2.67,"homeGA":0.89,"awayGF":2.18,"awayGA":1.19,"matches":114,"alphaCI95":0.23115,"betaCI95":0.26239},"CDZ":{"alpha":-0.44384,"beta":0.03602,"homeGF":0.84,"homeGA":1.0,"awayGF":0.53,"awayGA":1.89,"matches":38,"alphaCI95":0.51256,"betaCI95":0.41694},"CNR":{"alpha":-0.21748,"beta":0.0671,"homeGF":1.08,"homeGA":1.29,"awayGF":0.84,"awayGA":1.55,"matches":76,"alphaCI95":0.33358,"betaCI95":0.29387},"ELC":{"alpha":0.0839,"beta":0.07457,"homeGF":1.58,"homeGA":1.0,"awayGF":1.0,"awayGA":2.0,"matches":38,"alphaCI95":0.28369,"betaCI95":0.26918},"GAL":{"alpha":0.16891,"beta":-0.02417,"homeGF":1.44,"homeGA":1.26,"awayGF":1.33,"awayGA":1.58,"matches":114,"alphaCI95":0.2491,"betaCI95":0.24677},"GIR":{"alpha":0.01534,"beta":0.01447,"homeGF":1.77,"homeGA":1.35,"awayGF":1.18,"awayGA":1.47,"matches":114,"alphaCI95":0.25597,"betaCI95":0.24489},"GRN":{"alpha":-0.17171,"beta":0.35307,"homeGF":1.26,"homeGA":1.68,"awayGF":0.74,"awayGA":2.47,"matches":38,"alphaCI95":0.47313,"betaCI95":0.3765},"GTF":{"alpha":-0.30255,"beta":-0.27901,"homeGF":0.93,"homeGA":1.0,"awayGF":0.96,"awayGA":1.3,"matches":114,"alphaCI95":0.27211,"betaCI95":0.25849},"LEV":{"alpha":0.43031,"beta":-0.03381,"homeGF":2.23,"homeGA":1.37,"awayGF":1.42,"awayGA":1.47,"matches":114,"alphaCI95":0.23911,"betaCI95":0.24804},"LGN":{"alpha":-0.13052,"beta":0.05077,"homeGF":1.21,"homeGA":1.42,"awayGF":0.84,"awayGA":1.53,"matches":38,"alphaCI95":0.36517,"betaCI95":0.32884},"LVT":{"alpha":0.05118,"beta":0.10834,"homeGF":1.37,"homeGA":1.47,"awayGF":1.11,"awayGA":1.74,"matches":38,"alphaCI95":0.28511,"betaCI95":0.26689},"MAD":{"alpha":0.50793,"beta":-0.37609,"homeGF":2.42,"homeGA":0.77,"awayGF":1.82,"awayGA":0.96,"matches":114,"alphaCI95":0.23625,"betaCI95":0.26599},"MTR":{"alpha":0.32381,"beta":-0.22862,"homeGF":2.16,"homeGA":0.95,"awayGF":1.35,"awayGA":1.11,"matches":114,"alphaCI95":0.24267,"betaCI95":0.25715},"NVN":{"alpha":-0.02462,"beta":0.07032,"homeGF":1.19,"homeGA":1.32,"awayGF":1.19,"awayGA":1.65,"matches":114,"alphaCI95":0.2581,"betaCI95":0.24232},"NVR":{"alpha":-0.00204,"beta":-0.02772,"homeGF":1.46,"homeGA":1.28,"awayGF":0.95,"awayGA":1.49,"matches":114,"alphaCI95":0.25663,"betaCI95":0.24671},"SNS":{"alpha":0.12343,"beta":0.03891,"homeGF":1.46,"homeGA":1.25,"awayGF":1.09,"awayGA":1.32,"matches":114,"alphaCI95":0.25115,"betaCI95":0.24412},"TUR":{"alpha":0.00094,"beta":-0.0148,"homeGF":1.28,"homeGA":1.0,"awayGF":1.0,"awayGA":1.7,"matches":114,"alphaCI95":0.2565,"betaCI95":0.24613},"VLC":{"alpha":-0.14536,"beta":-0.17703,"homeGF":1.16,"homeGA":1.18,"awayGF":0.79,"awayGA":1.23,"matches":114,"alphaCI95":0.26312,"betaCI95":0.25341},"VLD":{"alpha":-0.46027,"beta":0.51298,"homeGF":0.58,"homeGA":1.68,"awayGF":0.79,"awayGA":3.05,"matches":38,"alphaCI95":0.41082,"betaCI95":0.28927}}},"rheinland":{"schemaVersion":"3.16-bayes-big5-ci","leagueId":"rheinland","leagueName":"Bundesliga (Rheinland)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-18","end":"2026-05-16"},"totalMatches":918,"uniqueClubs":21,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.32202,"homeAdvantage":0.17084,"rho":-0.06873,"leagueHomeAvg":1.7386,"leagueAwayAvg":1.4575},"backtest":{"evaluatedMatches":612,"baselineRPS":0.21197,"bayesRPS":0.20498,"rpsImprovementPct":3.3,"baselineLogLoss":1.02941,"bayesLogLoss":1.00418,"logLossImprovementPct":2.45,"baselineBrier":0.61201,"bayesBrier":0.59727,"brierImprovementPct":2.41,"baselineECE":0.0458,"bayesECE":0.02391,"eceImprovementPct":47.79},"teams":{"ALR":{"alpha":-0.06555,"beta":0.10469,"homeGF":1.43,"homeGA":1.71,"awayGF":1.35,"awayGA":1.8,"matches":102,"alphaCI95":0.25431,"betaCI95":0.25578},"AUG":{"alpha":-0.14791,"beta":0.01203,"homeGF":1.35,"homeGA":1.45,"awayGF":1.2,"awayGA":1.92,"matches":102,"alphaCI95":0.25818,"betaCI95":0.259},"BCH":{"alpha":-0.3061,"beta":0.1883,"homeGF":1.24,"homeGA":1.82,"awayGF":0.97,"awayGA":2.32,"matches":68,"alphaCI95":0.33052,"betaCI95":0.2941},"BDR":{"alpha":0.17555,"beta":0.06392,"homeGF":1.78,"homeGA":1.73,"awayGF":1.69,"awayGA":1.92,"matches":102,"alphaCI95":0.24414,"betaCI95":0.25782},"BLK":{"alpha":0.0014,"beta":0.00292,"homeGF":1.82,"homeGA":1.53,"awayGF":1.02,"awayGA":1.76,"matches":102,"alphaCI95":0.25127,"betaCI95":0.25972},"DRM":{"alpha":-0.44193,"beta":0.37365,"homeGF":0.88,"homeGA":2.59,"awayGF":0.88,"awayGA":2.47,"matches":34,"alphaCI95":0.49467,"betaCI95":0.37495},"ELB":{"alpha":-0.171,"beta":-0.0344,"homeGF":1.47,"homeGA":1.29,"awayGF":0.88,"awayGA":1.88,"matches":34,"alphaCI95":0.2929,"betaCI95":0.28674},"HDH":{"alpha":-0.15975,"beta":0.15931,"homeGF":1.29,"homeGA":1.88,"awayGF":1.22,"awayGA":1.86,"matches":102,"alphaCI95":0.25895,"betaCI95":0.25379},"ISR":{"alpha":0.76893,"beta":-0.32799,"homeGF":3.41,"homeGA":0.92,"awayGF":2.76,"awayGA":1.29,"matches":102,"alphaCI95":0.22571,"betaCI95":0.27736},"KIL":{"alpha":0.0003,"beta":0.32009,"homeGF":1.41,"homeGA":2.41,"awayGF":1.47,"awayGA":2.29,"matches":34,"alphaCI95":0.34159,"betaCI95":0.31248},"KLN":{"alpha":-0.09307,"beta":0.11618,"homeGF":1.32,"homeGA":1.71,"awayGF":0.94,"awayGA":1.91,"matches":68,"alphaCI95":0.2737,"betaCI95":0.26824},"MNE":{"alpha":0.18776,"beta":0.02968,"homeGF":1.94,"homeGA":1.37,"awayGF":1.59,"awayGA":1.78,"matches":102,"alphaCI95":0.24382,"betaCI95":0.25907},"MNZ":{"alpha":-0.05992,"beta":-0.12758,"homeGF":1.33,"homeGA":1.2,"awayGF":1.37,"awayGA":1.69,"matches":102,"alphaCI95":0.25324,"betaCI95":0.26479},"NRW":{"alpha":-0.03836,"beta":-0.00647,"homeGF":1.57,"homeGA":1.49,"awayGF":1.43,"awayGA":1.98,"matches":102,"alphaCI95":0.25313,"betaCI95":0.25996},"RHR":{"alpha":0.32539,"beta":-0.3139,"homeGF":2.37,"homeGA":1.12,"awayGF":1.73,"awayGA":1.39,"matches":102,"alphaCI95":0.23798,"betaCI95":0.27404},"RHW":{"alpha":0.3401,"beta":-0.2434,"homeGF":2.37,"homeGA":1.02,"awayGF":2.12,"awayGA":1.22,"matches":102,"alphaCI95":0.23774,"betaCI95":0.27091},"SPW":{"alpha":-0.20062,"beta":0.00044,"homeGF":1.29,"homeGA":1.55,"awayGF":0.9,"awayGA":1.73,"matches":102,"alphaCI95":0.26058,"betaCI95":0.25946},"STP":{"alpha":-0.53737,"beta":-0.05485,"homeGF":0.79,"homeGA":1.47,"awayGF":0.88,"awayGA":1.5,"matches":68,"alphaCI95":0.28985,"betaCI95":0.26696},"SWB":{"alpha":0.33973,"beta":-0.12053,"homeGF":2.25,"homeGA":1.14,"awayGF":1.92,"awayGA":1.63,"matches":102,"alphaCI95":0.23794,"betaCI95":0.26514},"SXY":{"alpha":0.23379,"beta":-0.15007,"homeGF":2.22,"homeGA":1.08,"awayGF":1.63,"awayGA":1.55,"matches":102,"alphaCI95":0.24165,"betaCI95":0.26673},"WSR":{"alpha":-0.15138,"beta":0.01361,"homeGF":1.35,"homeGA":1.63,"awayGF":1.37,"awayGA":1.73,"matches":102,"alphaCI95":0.25803,"betaCI95":0.25901}}},"gallia":{"schemaVersion":"3.16-bayes-big5-ci","leagueId":"gallia","leagueName":"Ligue 1 (Gallia Pro)","engine":"TimeDecayedBayesDixonColes","dataSource":"Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)","dateRange":{"start":"2023-08-11","end":"2026-05-17"},"totalMatches":918,"uniqueClubs":22,"hyperparameters":{"xi":0.002,"priorVar":0.25},"global":{"mu":0.19596,"homeAdvantage":0.19016,"rho":-0.0507,"leagueHomeAvg":1.5458,"leagueAwayAvg":1.2865},"backtest":{"evaluatedMatches":612,"baselineRPS":0.2136,"bayesRPS":0.20906,"rpsImprovementPct":2.13,"baselineLogLoss":1.00868,"bayesLogLoss":0.99353,"logLossImprovementPct":1.5,"baselineBrier":0.6027,"bayesBrier":0.59263,"brierImprovementPct":1.67,"baselineECE":0.02872,"bayesECE":0.02017,"eceImprovementPct":29.77},"teams":{"ALS":{"alpha":0.20564,"beta":-0.03938,"homeGF":1.67,"homeGA":1.22,"awayGF":1.31,"awayGA":1.55,"matches":102,"alphaCI95":0.24781,"betaCI95":0.2637},"ANJ":{"alpha":-0.39047,"beta":-0.01126,"homeGF":1.06,"homeGA":1.56,"awayGF":0.74,"awayGA":1.41,"matches":68,"alphaCI95":0.28844,"betaCI95":0.26728},"ART":{"alpha":0.22884,"beta":-0.2614,"homeGF":1.59,"homeGA":1.04,"awayGF":1.41,"awayGA":1.14,"matches":102,"alphaCI95":0.24628,"betaCI95":0.27423},"AUV":{"alpha":-0.40108,"beta":0.17985,"homeGF":0.82,"homeGA":1.59,"awayGF":0.71,"awayGA":1.94,"matches":34,"alphaCI95":0.50612,"betaCI95":0.41166},"AZR":{"alpha":0.01159,"beta":0.01259,"homeGF":1.53,"homeGA":1.04,"awayGF":1.27,"awayGA":1.51,"matches":102,"alphaCI95":0.25654,"betaCI95":0.26079},"BRT":{"alpha":0.23941,"beta":0.01425,"homeGF":1.75,"homeGA":1.18,"awayGF":1.45,"awayGA":1.69,"matches":102,"alphaCI95":0.24661,"betaCI95":0.26115},"BRY":{"alpha":-0.10599,"beta":-0.09511,"homeGF":1.24,"homeGA":1.0,"awayGF":1.18,"awayGA":1.79,"matches":68,"alphaCI95":0.27023,"betaCI95":0.27216},"CHP":{"alpha":-0.26643,"beta":-0.05317,"homeGF":1.06,"homeGA":1.26,"awayGF":1.15,"awayGA":1.5,"matches":68,"alphaCI95":0.33757,"betaCI95":0.31815},"FIN":{"alpha":0.05021,"beta":0.07718,"homeGF":1.65,"homeGA":1.14,"awayGF":1.25,"awayGA":1.76,"matches":102,"alphaCI95":0.25482,"betaCI95":0.25808},"FLN":{"alpha":0.11096,"beta":-0.31998,"homeGF":1.75,"homeGA":0.96,"awayGF":1.31,"awayGA":1.14,"matches":102,"alphaCI95":0.25112,"betaCI95":0.27689},"FOR":{"alpha":-0.06777,"beta":0.41918,"homeGF":1.41,"homeGA":1.94,"awayGF":0.88,"awayGA":2.59,"matches":34,"alphaCI95":0.36219,"betaCI95":0.31203},"GAR":{"alpha":0.01677,"beta":-0.08243,"homeGF":1.29,"homeGA":1.39,"awayGF":1.31,"awayGA":1.25,"matches":102,"alphaCI95":0.25591,"betaCI95":0.26476},"LOI":{"alpha":-0.33183,"beta":0.02292,"homeGF":1.06,"homeGA":1.47,"awayGF":0.86,"awayGA":1.65,"matches":102,"alphaCI95":0.2749,"betaCI95":0.25951},"LRN":{"alpha":-0.26642,"beta":0.35457,"homeGF":0.94,"homeGA":1.74,"awayGF":1.03,"awayGA":2.21,"matches":68,"alphaCI95":0.29528,"betaCI95":0.25977},"LUT":{"alpha":0.54689,"beta":-0.39565,"homeGF":2.51,"homeGA":0.98,"awayGF":2.33,"awayGA":0.92,"matches":102,"alphaCI95":0.23487,"betaCI95":0.28309},"MNC":{"alpha":0.32647,"beta":0.0024,"homeGF":1.98,"homeGA":1.04,"awayGF":1.76,"awayGA":1.65,"matches":102,"alphaCI95":0.24327,"betaCI95":0.26196},"MRH":{"alpha":0.06797,"beta":0.04978,"homeGF":1.68,"homeGA":1.62,"awayGF":1.0,"awayGA":1.82,"matches":68,"alphaCI95":0.27126,"betaCI95":0.27447},"NRM":{"alpha":-0.22185,"beta":0.03148,"homeGF":1.04,"homeGA":1.53,"awayGF":1.04,"awayGA":1.61,"matches":102,"alphaCI95":0.26852,"betaCI95":0.25963},"OCC":{"alpha":-0.40139,"beta":0.30866,"homeGF":1.09,"homeGA":1.88,"awayGF":0.85,"awayGA":1.85,"matches":68,"alphaCI95":0.35413,"betaCI95":0.29152},"PHO":{"alpha":0.33526,"beta":-0.05479,"homeGF":2.22,"homeGA":1.1,"awayGF":1.49,"awayGA":1.51,"matches":102,"alphaCI95":0.2426,"betaCI95":0.26468},"RHO":{"alpha":0.23491,"beta":-0.09432,"homeGF":1.8,"homeGA":1.33,"awayGF":1.47,"awayGA":1.43,"matches":102,"alphaCI95":0.2467,"betaCI95":0.26593},"SEN":{"alpha":0.07831,"beta":-0.04404,"homeGF":1.65,"homeGA":1.59,"awayGF":1.12,"awayGA":1.35,"matches":34,"alphaCI95":0.28436,"betaCI95":0.29183}}}}};
 
  const BAYES_LEAGUE_SHORT = {
  calcio: { en: 'Serie A', cn: '真实意甲', it: 'Serie A' },
@@ -1991,6 +2028,119 @@
  });
  }
 
+ const API_BASE_STORAGE_KEY = 'tactica_sim_api_base_v316';
+
+ function normalizeApiBase(raw) {
+ const trimmed = String(raw || '').trim().replace(/\/+$/, '');
+ if (!trimmed) return '';
+ if (!/^https?:\/\//i.test(trimmed)) return '';
+ return trimmed;
+ }
+
+ async function probeAndSyncFastApi(apiBaseOverride) {
+ const candidate = normalizeApiBase(apiBaseOverride !== undefined ? apiBaseOverride : state.apiBase);
+ state.apiBase = candidate;
+ state.apiConnected = false;
+ state.apiHealth = null;
+ try {
+ if (candidate) localStorage.setItem(API_BASE_STORAGE_KEY, candidate);
+ else localStorage.removeItem(API_BASE_STORAGE_KEY);
+ } catch (e) {}
+
+ if (!candidate) {
+ renderApiBridgeUi();
+ return false;
+ }
+ try {
+ const controller = new AbortController();
+ const timer = setTimeout(() => controller.abort(), 3500);
+ const resp = await fetch(`${candidate}/health`, { signal: controller.signal });
+ clearTimeout(timer);
+ if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+ const health = await resp.json();
+ if (health && health.status === 'ok') {
+ state.apiConnected = true;
+ state.apiHealth = health;
+ // Pull live coupled 12x8 xT regimes directly from FastAPI /xt-grid
+ const modes = ['balanced', 'highPress', 'catenaccio', 'wingOverload'];
+ const xtBase = state.xtMarkov ? JSON.parse(JSON.stringify(state.xtMarkov)) : JSON.parse(JSON.stringify(FALLBACK_XT_MARKOV));
+ xtBase.regimes = xtBase.regimes || {};
+ xtBase.tacticalCoupling = xtBase.tacticalCoupling || {};
+ xtBase.regimeSummaries = xtBase.regimeSummaries || {};
+ await Promise.all(modes.map(async (mode) => {
+ const xr = await fetch(`${candidate}/xt-grid?tactic=${mode}`);
+ if (!xr.ok) return;
+ const xd = await xr.json();
+ if (Array.isArray(xd.grid)) {
+ xtBase.regimes[mode] = xd.grid;
+ if (mode === 'balanced') xtBase.grid = xd.grid;
+ if (xd.coupling) xtBase.tacticalCoupling[mode] = xd.coupling;
+ if (xd.summary) xtBase.regimeSummaries[mode] = xd.summary;
+ }
+ }));
+ state.xtMarkov = xtBase;
+ state.xtSource = 'fastapi';
+ state.bayesSource = 'fastapi';
+ renderApiBridgeUi();
+ renderAll();
+ return true;
+ }
+ } catch (e) {
+ state.apiConnected = false;
+ }
+ renderApiBridgeUi();
+ return false;
+ }
+
+ async function connectFastApiFromInput() {
+ const input = document.getElementById('input-api-base');
+ const raw = input ? input.value.trim() : '';
+ if (!raw) {
+ await probeAndSyncFastApi('');
+ showToast(tr('Switched to Offline Edge Bayes JSON mode.', '已切换为本地离线 Edge Bayes JSON 模式。', 'Modalità Edge JSON offline attivata.'));
+ return;
+ }
+ const ok = await probeAndSyncFastApi(raw);
+ if (ok) {
+ showToast(tr(`Connected to Live FastAPI (${state.apiBase}) ✓`, `已连接实时 FastAPI 微服务（${state.apiBase}）✓`, `Connesso a FastAPI Live (${state.apiBase}) ✓`));
+ } else {
+ showToast(tr('FastAPI unreachable — staying on calibrated Edge JSON.', '无法连接 FastAPI — 自动保持离线校准 JSON 模式。', 'FastAPI non raggiungibile — attivo Edge JSON calibrato.'));
+ }
+ }
+
+ function renderApiBridgeUi() {
+ const title = document.getElementById('api-bridge-title');
+ const badge = document.getElementById('api-bridge-badge');
+ const desc = document.getElementById('api-bridge-desc');
+ const btn = document.getElementById('btn-api-connect');
+ const input = document.getElementById('input-api-base');
+ if (title) title.textContent = tr('Quantitative Inference Engine', '定量推演后端引擎桥接', 'Motore Inferenza Quantitativa');
+ if (desc) {
+ desc.textContent = tr(
+ 'Zero-server offline-ready Edge JSON or live bridge to local/Docker FastAPI microservice.',
+ '支持 100% 离线 Edge 校准 JSON，或一键直连本地 / Docker FastAPI 微服务实时推理。',
+ 'Modalità offline Edge JSON calibrato o bridge diretto al microservizio FastAPI / Docker.'
+ );
+ }
+ if (input && document.activeElement !== input) {
+ input.value = state.apiBase || '';
+ }
+ if (badge) {
+ if (state.apiConnected) {
+ badge.textContent = tr('● Live FastAPI', '● Live FastAPI', '● FastAPI Live');
+ badge.className = 'px-1.5 py-0.5 rounded bg-cyanai/20 text-cyanai font-mono text-[9.5px] font-bold shrink-0';
+ } else {
+ badge.textContent = tr('● Edge JSON', '● Edge JSON', '● Edge JSON');
+ badge.className = 'px-1.5 py-0.5 rounded bg-emeraldai/15 text-emeraldai font-mono text-[9.5px] font-bold shrink-0';
+ }
+ }
+ if (btn) {
+ btn.textContent = state.apiConnected
+ ? tr('Synced ✓', '已联调 ✓', 'Attivo ✓')
+ : tr('Connect', '连接', 'Connetti');
+ }
+ }
+
  async function loadCalibratedEuropeParams() {
  applyBayesCalibrationToEurope(FALLBACK_BAYES_EUROPE, 'embedded');
  try {
@@ -1998,7 +2148,7 @@
  if (!resp.ok) return;
  const livePayload = await resp.json();
  if (livePayload && livePayload.leagues) {
- applyBayesCalibrationToEurope(livePayload, 'json');
+ applyBayesCalibrationToEurope(livePayload, state.apiConnected ? 'fastapi' : 'json');
  renderAll();
  }
  } catch (e) {
@@ -2043,6 +2193,14 @@
  baseLambdaA = Math.max(0.18, Math.min(5.0, Math.exp(mu + aBayes.alpha + hBayes.beta)));
  rho = typeof options.rho === 'number' ? options.rho : lgBayes.global.rho;
  const shortLbl = BAYES_LEAGUE_SHORT[matchedLgId] || { en: matchedLgId, cn: matchedLgId, it: matchedLgId };
+ const alphaHCI95 = typeof hBayes.alphaCI95 === 'number' ? hBayes.alphaCI95 : 0.22;
+ const betaHCI95 = typeof hBayes.betaCI95 === 'number' ? hBayes.betaCI95 : 0.22;
+ const alphaACI95 = typeof aBayes.alphaCI95 === 'number' ? aBayes.alphaCI95 : 0.22;
+ const betaACI95 = typeof aBayes.betaCI95 === 'number' ? aBayes.betaCI95 : 0.22;
+ const logCiH = Math.hypot(alphaHCI95, betaACI95);
+ const logCiA = Math.hypot(alphaACI95, betaHCI95);
+ const effLamH = Math.max(0.18, Math.min(5.0, baseLambdaH * multH));
+ const effLamA = Math.max(0.18, Math.min(5.0, baseLambdaA * multA));
  bayesMeta = {
  leagueId: matchedLgId,
  leagueLabelEn: shortLbl.en,
@@ -2054,6 +2212,16 @@
  betaH: hBayes.beta,
  alphaA: aBayes.alpha,
  betaA: aBayes.beta,
+ alphaHCI95,
+ betaHCI95,
+ alphaACI95,
+ betaACI95,
+ matchesH: hBayes.matches || 114,
+ matchesA: aBayes.matches || 114,
+ lambdaHLo: Number(Math.max(0.10, effLamH * Math.exp(-logCiH)).toFixed(2)),
+ lambdaHHi: Number(Math.min(6.0, effLamH * Math.exp(logCiH)).toFixed(2)),
+ lambdaALo: Number(Math.max(0.10, effLamA * Math.exp(-logCiA)).toFixed(2)),
+ lambdaAHi: Number(Math.min(6.0, effLamA * Math.exp(logCiA)).toFixed(2)),
  totalMatches: lgBayes.totalMatches,
  rps: lgBayes.backtest ? lgBayes.backtest.bayesRPS : 0.20282,
  rpsImprovementPct: lgBayes.backtest ? lgBayes.backtest.rpsImprovementPct : 2.41,
@@ -3264,7 +3432,33 @@
 
  const homeDisp = getTeamName(fixture.home);
  const awayDisp = getTeamName(fixture.away);
+ const homeSafe = escapeHtml(homeDisp);
+ const awaySafe = escapeHtml(awayDisp);
  document.getElementById('pm-modal-title').textContent = `${homeDisp} vs ${awayDisp}`;
+
+ const xtCpl = mods.xtCoupling || getXtCoupling(lab.tactic);
+ const xtCouplingChip = lab.tactic !== 'balanced'
+ ? `<div class="flex items-center justify-between gap-2 px-2 py-1 rounded-lg bg-cyanai/10 border border-cyanai/30 font-mono text-[9.5px] text-cyanai">
+ <span class="truncate">12×8 xT ↔ DC: Δ3rd ${xtCpl.deltaFinalThirdPct >= 0 ? '+' : ''}${xtCpl.deltaFinalThirdPct.toFixed(1)}% · Z14 ${xtCpl.deltaZone14Pct >= 0 ? '+' : ''}${xtCpl.deltaZone14Pct.toFixed(1)}%</span>
+ <span class="font-bold shrink-0">λ×${mods.userMult.toFixed(2)}</span>
+ </div>`
+ : '';
+
+ const renderCiRangeBar = (val, lo, hi, colorCls) => {
+ const maxScale = 4.2;
+ const leftPct = Math.min(96, Math.max(0, (lo / maxScale) * 100));
+ const widthPct = Math.max(4, Math.min(100 - leftPct, ((hi - lo) / maxScale) * 100));
+ const dotPct = Math.min(98, Math.max(2, (val / maxScale) * 100));
+ return `
+ <div class="mt-1 flex items-center gap-2 font-mono text-[9.5px]">
+ <div class="flex-1 h-1.5 rounded-full bg-slate-800 relative overflow-hidden">
+ <div class="absolute top-0 bottom-0 rounded-full ${colorCls} opacity-35" style="left:${leftPct.toFixed(1)}%;width:${widthPct.toFixed(1)}%"></div>
+ <div class="absolute top-0 bottom-0 w-1 rounded-full ${colorCls}" style="left:${dotPct.toFixed(1)}%"></div>
+ </div>
+ <span class="text-slate-400 shrink-0">95% CI [${lo.toFixed(2)}–${hi.toFixed(2)}]</span>
+ </div>
+ `;
+ };
 
  document.getElementById('pm-modal-body').innerHTML = `
  <!-- 1. Interactive Pre-Match Tactical What-If Switcher -->
@@ -3275,10 +3469,10 @@
  </span>
  <div class="flex items-center gap-1 bg-card p-0.5 rounded-lg text-[10px] font-semibold">
  <button onclick="setMatrixWhatIf('H', '${lab.tactic}')" class="px-2 py-0.5 rounded-md transition truncate max-w-[96px] ${lab.side === 'H' ? 'bg-emeraldai text-onaccent font-bold' : 'text-slate-400 hover:text-white'}">
- ${homeDisp}
+ ${homeSafe}
  </button>
  <button onclick="setMatrixWhatIf('A', '${lab.tactic}')" class="px-2 py-0.5 rounded-md transition truncate max-w-[96px] ${lab.side === 'A' ? 'bg-cyanai text-onaccent font-bold' : 'text-slate-400 hover:text-white'}">
- ${awayDisp}
+ ${awaySafe}
  </button>
  </div>
  </div>
@@ -3299,6 +3493,8 @@
  `;
  }).join('')}
  </div>
+
+ ${xtCouplingChip}
 
  <div class="text-[11px] leading-snug ${mods.isCounter ? 'text-emeraldai' : 'text-slate-300'}">
  ${diagnosisNote}
@@ -3334,12 +3530,12 @@
  </div>
  </div>
 
- <!-- 4. Always-Expanded Team Metrics & Double-Poisson Formula Derivation -->
+ <!-- 4. Always-Expanded Team Metrics, Laplace 95% CI & Double-Poisson Derivation -->
  <div class="bg-appbg/65 border border-borderdim/60 rounded-2xl p-3 space-y-2.5">
  <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-borderdim/50">
  <span class="text-xs font-bold text-white">${
  model.engineMode === 'bayes_dc'
- ? tr('Empirical Bayes Dixon-Coles Calibration', 'Python 经验贝叶斯 Dixon-Coles 实时校准', 'Calibrazione Bayesiana Dixon-Coles')
+ ? tr('Empirical Bayes & Laplace 95% CI', '经验贝叶斯参数与 Laplace 95% 置信区间', 'Bayes Empirico & IC Laplace 95%')
  : tr('Team Metrics & Double-Poisson Formula', '球队攻防参数与双泊松公式推导', 'Parametri Squadre e Formula Doppio Poisson')
  }</span>
  <span class="font-mono text-[10px] text-cyanai font-semibold">${tr('H', '香农熵', 'H')} ${model.shannonEntropy.toFixed(2)}</span>
@@ -3347,20 +3543,21 @@
 
  ${model.engineMode === 'bayes_dc' ? `
  <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emeraldai/10 border border-emeraldai/30 text-[10px] font-mono">
- <span class="text-emeraldai font-bold truncate">● ${tr(`Python Bayes (${model.bayesMeta.totalMatches} ${model.bayesMeta.leagueLabelEn})`, `Python ${model.bayesMeta.leagueLabelCn} (${model.bayesMeta.totalMatches}场)`, `JSON Python (${model.bayesMeta.totalMatches} ${model.bayesMeta.leagueLabelIt})`)}</span>
+ <span class="text-emeraldai font-bold truncate">● ${state.apiConnected ? 'Live FastAPI' : tr(`Python Bayes (${model.bayesMeta.totalMatches} ${model.bayesMeta.leagueLabelEn})`, `Python ${model.bayesMeta.leagueLabelCn} (${model.bayesMeta.totalMatches}场)`, `JSON Python (${model.bayesMeta.totalMatches} ${model.bayesMeta.leagueLabelIt})`)}</span>
  <span class="text-slate-300 shrink-0">RPS ${model.bayesMeta.rps.toFixed(4)} (-${model.bayesMeta.rpsImprovementPct.toFixed(1)}%)</span>
  </div>
  ` : ''}
 
+ <div>
  <div class="flex items-center justify-between gap-2">
  <div class="flex items-center gap-2 min-w-0">
  ${renderClubCrestSVG(fixture.home, 'w-7 h-7 shrink-0')}
  <div class="min-w-0">
- <div class="font-bold text-white text-xs truncate">${homeDisp}</div>
+ <div class="font-bold text-white text-xs truncate">${homeSafe}</div>
  <div class="text-[10px] text-emeraldai font-mono">${fixture.home.form} · ${pickLang(fixture.home, 'style')}</div>
- <div class="font-mono text-[10px] text-slate-400">${
+ <div class="font-mono text-[9.5px] text-slate-400">${
  model.engineMode === 'bayes_dc'
- ? `α ${model.bayesMeta.alphaH >= 0 ? '+' : ''}${model.bayesMeta.alphaH.toFixed(3)} · β ${model.bayesMeta.betaH >= 0 ? '+' : ''}${model.bayesMeta.betaH.toFixed(3)} · GF ${fixture.home.homeGF.toFixed(2)}`
+ ? `α ${model.bayesMeta.alphaH >= 0 ? '+' : ''}${model.bayesMeta.alphaH.toFixed(3)}±${model.bayesMeta.alphaHCI95.toFixed(2)} · β ${model.bayesMeta.betaH >= 0 ? '+' : ''}${model.bayesMeta.betaH.toFixed(3)} · n=${model.bayesMeta.matchesH}`
  : `GF ${fixture.home.homeGF.toFixed(2)} · GA ${fixture.home.homeGA.toFixed(2)}`
  }</div>
  </div>
@@ -3370,16 +3567,19 @@
  <div class="text-xs font-extrabold text-emeraldai">${model.lambdaH.toFixed(3)}${fmtDelta(dLamH, 2)}</div>
  </div>
  </div>
+ ${model.engineMode === 'bayes_dc' ? renderCiRangeBar(model.lambdaH, model.bayesMeta.lambdaHLo, model.bayesMeta.lambdaHHi, 'bg-emeraldai') : ''}
+ </div>
 
- <div class="flex items-center justify-between gap-2 pt-2 border-t border-borderdim/50">
+ <div class="pt-2 border-t border-borderdim/50">
+ <div class="flex items-center justify-between gap-2">
  <div class="flex items-center gap-2 min-w-0">
  ${renderClubCrestSVG(fixture.away, 'w-7 h-7 shrink-0')}
  <div class="min-w-0">
- <div class="font-bold text-white text-xs truncate">${awayDisp}</div>
+ <div class="font-bold text-white text-xs truncate">${awaySafe}</div>
  <div class="text-[10px] text-cyanai font-mono">${fixture.away.form} · ${pickLang(fixture.away, 'style')}</div>
- <div class="font-mono text-[10px] text-slate-400">${
+ <div class="font-mono text-[9.5px] text-slate-400">${
  model.engineMode === 'bayes_dc'
- ? `α ${model.bayesMeta.alphaA >= 0 ? '+' : ''}${model.bayesMeta.alphaA.toFixed(3)} · β ${model.bayesMeta.betaA >= 0 ? '+' : ''}${model.bayesMeta.betaA.toFixed(3)} · GF ${fixture.away.awayGF.toFixed(2)}`
+ ? `α ${model.bayesMeta.alphaA >= 0 ? '+' : ''}${model.bayesMeta.alphaA.toFixed(3)}±${model.bayesMeta.alphaACI95.toFixed(2)} · β ${model.bayesMeta.betaA >= 0 ? '+' : ''}${model.bayesMeta.betaA.toFixed(3)} · n=${model.bayesMeta.matchesA}`
  : `GF ${fixture.away.awayGF.toFixed(2)} · GA ${fixture.away.awayGA.toFixed(2)}`
  }</div>
  </div>
@@ -3388,6 +3588,8 @@
  <div class="text-[10px] text-slate-400">xG_A</div>
  <div class="text-xs font-extrabold text-cyanai">${model.lambdaA.toFixed(3)}${fmtDelta(dLamA, 2)}</div>
  </div>
+ </div>
+ ${model.engineMode === 'bayes_dc' ? renderCiRangeBar(model.lambdaA, model.bayesMeta.lambdaALo, model.bayesMeta.lambdaAHi, 'bg-cyanai') : ''}
  </div>
 
  <div class="font-mono text-[10px] text-slate-300 space-y-1 bg-card/85 border border-borderdim/50 p-2.5 rounded-xl">
@@ -3478,6 +3680,7 @@
 
  document.getElementById('academy-notif-dot').classList.toggle('hidden', state.checkedInToday);
  if (typeof renderPwaInstallUi === 'function') renderPwaInstallUi();
+ if (typeof renderApiBridgeUi === 'function') renderApiBridgeUi();
  }
 
  function renderAll() {
@@ -3969,14 +4172,14 @@
  <div class="flex items-center gap-2.5 flex-1 min-w-0">
  ${renderClubCrestSVG(clubObj, 'w-8 h-8 shrink-0')}
  <div class="min-w-0">
- <div class="text-xs font-bold text-gold truncate">${clubObj.name}</div>
+ <div class="text-xs font-bold text-gold truncate">${escapeHtml(clubObj.name)}</div>
  <div class="text-[10.5px] text-slate-400 truncate">${tr('Your Club', '我方球队', 'Tuo Club')}</div>
  </div>
  </div>
  <div class="px-2 font-mono text-xs font-bold text-slate-500">VS</div>
  <div class="flex items-center justify-end gap-2.5 flex-1 min-w-0 text-right">
  <div class="min-w-0">
- <div class="text-xs font-bold text-white truncate">${getTeamName(rivalObj)}</div>
+ <div class="text-xs font-bold text-white truncate">${escapeHtml(getTeamName(rivalObj))}</div>
  <div class="text-[10.5px] text-slate-400 truncate">${rivalObj.form}</div>
  </div>
  ${renderClubCrestSVG(rivalObj, 'w-8 h-8 shrink-0')}
@@ -4015,7 +4218,7 @@
  return `
  <tr class="${row.isUser ? 'bg-golddim text-white font-bold' : isPromoZone ? 'bg-emeraldai/5 text-slate-200' : 'text-slate-300'}">
  <td class="py-1.5 pr-1 sticky left-0 z-10 w-5 ${row.isUser ? 'bg-card' : 'bg-card'} ${isPromoZone ? 'text-emeraldai font-extrabold' : ''}">${pos}</td>
- <td class="py-1.5 pr-2 sticky left-5 z-10 ${row.isUser ? 'bg-card' : 'bg-card'} truncate max-w-[115px]">${info.display} <span class="text-slate-400 font-sans text-[10px]">${row.isUser ? tr('(You)', '(我)', '(Tu)') : ''}</span></td>
+ <td class="py-1.5 pr-2 sticky left-5 z-10 ${row.isUser ? 'bg-card' : 'bg-card'} truncate max-w-[115px]">${escapeHtml(info.display)} <span class="text-slate-400 font-sans text-[10px]">${row.isUser ? tr('(You)', '(我)', '(Tu)') : ''}</span></td>
  <td class="py-1.5 text-center">${row.p}</td>
  <td class="py-1.5 text-center">${row.w}</td>
  <td class="py-1.5 text-center">${row.d}</td>
@@ -4238,14 +4441,31 @@
  launchSandboxWithMatch(bundle.fixture, bundle.userSide, 'coach');
  }
 
- function runCoachMonteCarlo() {
+ function mulberry32(seed) {
+ let a = (seed >>> 0) || 20260417;
+ return function () {
+ a |= 0;
+ a = (a + 0x6D2B79F5) | 0;
+ let t = Math.imul(a ^ (a >>> 15), 1 | a);
+ t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+ return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+ };
+ }
+
+ function runCoachMonteCarlo(customSeed) {
  if (!consumeCoachDailyQuota()) return;
  const { fixture, options, userSide, oppEng } = buildCoachMatchBundle();
  const baseModel = computePoissonMatchModel(fixture.home, fixture.away, fixture.league, options);
  const userBaseLam = userSide === 'H' ? baseModel.lambdaH : baseModel.lambdaA;
  const oppBaseLam = userSide === 'H' ? baseModel.lambdaA : baseModel.lambdaH;
+ const rho = typeof baseModel.rho === 'number' ? baseModel.rho : -0.06;
  const initStamU = fixture.initStaminaUser || 96;
  const initStamO = fixture.initStaminaOpp || 94;
+
+ const seed = typeof customSeed === 'number'
+ ? (customSeed >>> 0)
+ : (((Math.round(userBaseLam * 1000) * 73856093) ^ (Math.round(oppBaseLam * 1000) * 19349663) ^ 202604) >>> 0) % 900000 + 100000;
+ const rand = mulberry32(seed);
 
  const tactics = ['balanced', 'highPress', 'catenaccio', 'wingOverload'];
  const N = 1000;
@@ -4258,7 +4478,7 @@
 
  for (let i = 0; i < N; i++) {
  let sU = initStamU, sO = initStamO, gU = 0, gO = 0;
- // Apply coach's selected tactical plan across 3 tactical windows (~42 mins active)
+ // Apply coach's selected xT-coupled tactical plan across 3 tactical windows (~42 mins active)
  for (let m = 1; m <= 90; m++) {
  const activeWin = tac !== 'balanced' && ((m >= 15 && m <= 28) || (m >= 46 && m <= 59) || (m >= 72 && m <= 85));
  const pressDrain = (activeWin && tac === 'highPress') ? 0.16 : 0;
@@ -4274,13 +4494,20 @@
  const rU = (userBaseLam / 90) * multU;
  const rO = (oppBaseLam / 90) * multO;
 
- if (Math.random() < Math.min(0.35, rU / MEAN_SHOT_XG)) {
- const xg = 0.08 + Math.random() * 0.32;
- if (Math.random() < xg) gU += 1;
+ if (rand() < Math.min(0.35, rU / MEAN_SHOT_XG)) {
+ const xg = 0.08 + rand() * 0.32;
+ if (rand() < xg) gU += 1;
  }
- if (Math.random() < Math.min(0.35, rO / MEAN_SHOT_XG)) {
- const xg = 0.08 + Math.random() * 0.32;
- if (Math.random() < xg) gO += 1;
+ if (rand() < Math.min(0.35, rO / MEAN_SHOT_XG)) {
+ const xg = 0.08 + rand() * 0.32;
+ if (rand() < xg) gO += 1;
+ }
+ }
+ // Preserve Dixon-Coles low-score correlation (rho < 0 slightly lifts 0-0/1-1 lockouts)
+ if (rho < 0 && ((gU === 1 && gO === 0) || (gU === 0 && gO === 1))) {
+ const dcAdj = Math.min(0.08, Math.abs(rho) * 0.45);
+ if (rand() < dcAdj) {
+ if (rand() < 0.5) { gU = 0; gO = 0; } else { gU = 1; gO = 1; }
  }
  }
  totGF += gU;
@@ -4290,10 +4517,13 @@
  else losses += 1;
  }
 
+ const winP = wins / N;
+ const winCi95 = 1.96 * Math.sqrt((winP * (1 - winP)) / N) * 100;
  results.push({
  tactic: tac,
  isCounter: mods.isCounter,
- winPct: (wins / N) * 100,
+ winPct: winP * 100,
+ winCi95,
  drawPct: (draws / N) * 100,
  lossPct: (losses / N) * 100,
  avgGF: totGF / N,
@@ -4305,13 +4535,15 @@
  state.coachMcResult = {
  bestTactic: results[0].tactic,
  runsPerTactic: N,
+ totalRuns: N * tactics.length,
+ seed,
  rows: results
  };
  renderCoachMonteCarloResults();
  showToast(tr(
- '4,000 Monte Carlo matches simulated (1,000× per tactic)!',
- '已完成 4,000 场蒙特卡洛战术对比模拟（每套方案 1,000 场）！',
- '4.000 gare Monte Carlo simulate (1.000× per tattica)!'
+ `4,000 Monte Carlo matches simulated (1,000×/tactic · Seed #${seed})!`,
+ `已完成 4,000 场蒙特卡洛战术对比（每方案 1,000 场 · 种子 #${seed}）！`,
+ `4.000 gare Monte Carlo simulate (1.000×/tattica · Seed #${seed})!`
  ));
  }
 
@@ -4325,19 +4557,22 @@
  el.classList.remove('hidden');
  const mc = state.coachMcResult;
  el.innerHTML = `
+ <div class="space-y-1">
  <div class="flex items-center justify-between gap-2">
- <div>
- <span class="text-[9.5px] font-mono uppercase tracking-wider text-cyanai">${tr('Empirical Sensitivity Analysis', '蒙特卡洛战术敏感度实证对比', 'Analisi Empirica di Sensibilità')}</span>
- <h3 class="text-xs font-extrabold text-white">${tr('1,000× Monte Carlo per Tactical Plan', '四套战术方案 1,000 场蒙特卡洛胜率榜', 'Monte Carlo 1.000× per Piano Tattico')}</h3>
- </div>
+ <span class="text-[9.5px] font-mono uppercase tracking-wider text-cyanai">${tr('Seeded Monte Carlo (±95% CI)', '可复现蒙特卡洛 (±95% CI)', 'Monte Carlo (±IC 95%)')}</span>
  <span class="px-2 py-0.5 rounded bg-emeraldai/20 text-emeraldai font-mono text-[9px] font-extrabold shrink-0">★ ${getTacticLabel(mc.bestTactic)}</span>
+ </div>
+ <div class="flex items-center justify-between gap-2">
+ <h3 class="text-xs font-extrabold text-white">${tr('4,000× Runs (1,000× / Tactic)', '4,000 场对比（每方案 1,000 场）', '4.000× Gare (1.000× / Tattica)')}</h3>
+ <button onclick="runCoachMonteCarlo((Date.now() % 899999) + 100000)" title="${tr('Re-run with new seed', '更换随机种子重跑', 'Nuovo seed')}" class="px-1.5 py-0.5 rounded bg-appbg border border-borderdim text-slate-300 hover:text-white font-mono text-[9px] font-semibold shrink-0">🎲 #${mc.seed || 202604}</button>
+ </div>
  </div>
  <div class="overflow-x-auto">
  <table class="w-full text-left border-collapse font-mono text-[10px]">
  <thead>
  <tr class="border-b border-borderdim text-slate-400">
  <th class="py-1.5 pr-1">${tr('Tactic', '战术方案', 'Tattica')}</th>
- <th class="py-1.5 text-center text-emeraldai">${tr('Win%', '胜率', 'V%')}</th>
+ <th class="py-1.5 text-center text-emeraldai">${tr('Win% (±CI)', '胜率 (±CI)', 'V% (±IC)')}</th>
  <th class="py-1.5 text-center">${tr('Draw%', '平率', 'N%')}</th>
  <th class="py-1.5 text-center text-coralai">${tr('Loss%', '负率', 'P%')}</th>
  <th class="py-1.5 text-right text-gold">${tr('Avg Score', '场均比分', 'Media Gol')}</th>
@@ -4350,7 +4585,7 @@
  ${getTacticLabel(r.tactic)}
  ${r.isCounter ? `<span class="ml-1 px-1 rounded bg-gold text-onaccent text-[8px] font-extrabold">${tr('CTR', '克制', 'CTR')}</span>` : ''}
  </td>
- <td class="py-1.5 text-center text-emeraldai font-extrabold">${r.winPct.toFixed(1)}%</td>
+ <td class="py-1.5 text-center text-emeraldai font-extrabold">${r.winPct.toFixed(1)}%<span class="text-[8.5px] font-normal text-slate-400"> ±${(r.winCi95 || 3.0).toFixed(1)}</span></td>
  <td class="py-1.5 text-center">${r.drawPct.toFixed(1)}%</td>
  <td class="py-1.5 text-center text-coralai">${r.lossPct.toFixed(1)}%</td>
  <td class="py-1.5 text-right text-gold">${r.avgGF.toFixed(2)} - ${r.avgGA.toFixed(2)}</td>
@@ -4397,6 +4632,134 @@
  renderAll();
  }
 
+ function buildXtHeatmapSvg(tacticMode) {
+ const grid = getActiveXtGrid(tacticMode || 'balanced');
+ const cellW = 40, cellH = 26, pad = 6;
+ const totalW = 12 * cellW + pad * 2;
+ const totalH = 8 * cellH + pad * 2;
+ let cells = '';
+ for (let r = 0; r < 8; r++) {
+ for (let c = 0; c < 12; c++) {
+ const val = Number(grid[r][c]) || 0;
+ const norm = Math.min(1, Math.pow(val / 0.40, 0.45));
+ const red = Math.round(240 - norm * 15);
+ const green = Math.round(249 - norm * 185);
+ const blue = Math.round(252 - norm * 222);
+ const fill = `rgb(${red},${green},${blue})`;
+ const textCol = val > 0.08 ? '#FFFFFF' : '#0F172A';
+ const x = pad + c * cellW;
+ const y = pad + r * cellH;
+ const isZ14 = (c === 9 && (r === 3 || r === 4));
+ cells += `<rect x="${x}" y="${y}" width="${cellW - 1}" height="${cellH - 1}" rx="2" fill="${fill}" stroke="${isZ14 ? '#2563EB' : '#E2E8F0'}" stroke-width="${isZ14 ? 2 : 0.6}"/>`;
+ cells += `<text x="${x + cellW / 2}" y="${y + cellH / 2 + 3}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="${c >= 9 ? '700' : '500'}" fill="${textCol}">${val >= 0.1 ? val.toFixed(2) : val.toFixed(3).slice(1)}</text>`;
+ }
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${totalW} ${totalH}" style="width:100%;height:auto;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC">${cells}</svg>`;
+ }
+
+ function printVisualCoachBrief() {
+ const { fixture, options, userSide, myEng, oppEng } = buildCoachMatchBundle();
+ const model = computePoissonMatchModel(fixture.home, fixture.away, fixture.league, options);
+ const bestCmd = getBestCounterCommand(oppEng);
+ const bestMods = evaluateTacticalModifiers(bestCmd, oppEng);
+ const cpl = bestMods.xtCoupling || getXtCoupling(bestCmd);
+ const myWin = userSide === 'H' ? model.exactProbs[0] : model.exactProbs[2];
+ const drawP = model.exactProbs[1];
+ const oppWin = userSide === 'H' ? model.exactProbs[2] : model.exactProbs[0];
+ const myLam = userSide === 'H' ? model.lambdaH : model.lambdaA;
+ const oppLam = userSide === 'H' ? model.lambdaA : model.lambdaH;
+ const note = state.lang === 'it' ? bestMods.noteIt : state.lang === 'cn' ? bestMods.noteCn : bestMods.noteEn;
+ const xtSvg = buildXtHeatmapSvg(bestCmd);
+ const mc = state.coachMcResult;
+ const mcSection = mc ? `
+ <div style="margin-top:16px">
+ <div style="font-size:11px;font-weight:700;color:#0D946E;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">${escapeHtml(tr(`4,000× Seeded Monte Carlo Sensitivity (1,000×/Tactic · Seed #${mc.seed})`, `4,000 场可复现蒙特卡洛战术对比（每方案 1,000 场 · 种子 #${mc.seed}）`, `Simulazione Monte Carlo 4.000× (1.000×/Tattica · Seed #${mc.seed})`))}</div>
+ <table style="width:100%;border-collapse:collapse;font-family:JetBrains Mono,monospace;font-size:11px">
+ <thead><tr style="background:#F1F5F9;color:#475569;border-bottom:1px solid #CBD5E1">
+ <th style="padding:6px 8px;text-align:left">${escapeHtml(tr('Tactic', '战术方案', 'Tattica'))}</th>
+ <th style="padding:6px 8px;text-align:center">${escapeHtml(tr('Win% (±95% CI)', '胜率 (±95% CI)', 'V% (±IC 95%)'))}</th>
+ <th style="padding:6px 8px;text-align:center">${escapeHtml(tr('Draw%', '平率', 'N%'))}</th>
+ <th style="padding:6px 8px;text-align:center">${escapeHtml(tr('Loss%', '负率', 'P%'))}</th>
+ <th style="padding:6px 8px;text-align:right">${escapeHtml(tr('Avg Score', '场均比分', 'Media Gol'))}</th>
+ </tr></thead>
+ <tbody>
+ ${mc.rows.map((r, i) => `<tr style="border-bottom:1px solid #E2E8F0;${i === 0 ? 'background:#ECFDF5;font-weight:700' : ''}">
+ <td style="padding:6px 8px">${escapeHtml(getTacticLabel(r.tactic))}${r.isCounter ? ' ★' : ''}</td>
+ <td style="padding:6px 8px;text-align:center;color:#059669">${r.winPct.toFixed(1)}% ±${(r.winCi95 || 3.0).toFixed(1)}%</td>
+ <td style="padding:6px 8px;text-align:center">${r.drawPct.toFixed(1)}%</td>
+ <td style="padding:6px 8px;text-align:center;color:#E11D48">${r.lossPct.toFixed(1)}%</td>
+ <td style="padding:6px 8px;text-align:right">${r.avgGF.toFixed(2)} - ${r.avgGA.toFixed(2)}</td>
+ </tr>`).join('')}
+ </tbody>
+ </table>
+ </div>` : '';
+
+ const docHtml = `<!DOCTYPE html><html lang="${document.documentElement.lang || 'it'}"><head><meta charset="UTF-8"/>
+ <title>TACTICA.SIM — ${escapeHtml(myEng.code)} vs ${escapeHtml(oppEng.code)}</title>
+ <style>
+ @page { size: A4 portrait; margin: 14mm; }
+ body { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #0F172A; margin: 0; padding: 18px; background: #FFFFFF; }
+ .hdr { display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #0D946E; padding-bottom:10px; margin-bottom:14px; }
+ .brand { font-weight:800; font-size:18px; letter-spacing:-0.02em; }
+ .brand span { color:#0D946E; }
+ .meta { font-family:JetBrains Mono,monospace; font-size:10px; color:#64748B; text-align:right; }
+ .match-card { display:flex; align-items:center; justify-content:space-between; background:#F6FAFD; border:1px solid #CEE2EF; border-radius:14px; padding:14px 18px; margin-bottom:14px; }
+ .team { display:flex; align-items:center; gap:10px; }
+ .team-name { font-size:15px; font-weight:800; }
+ .team-sub { font-size:11px; color:#475569; font-family:JetBrains Mono,monospace; }
+ .score-box { text-align:center; font-family:JetBrains Mono,monospace; }
+ .bar { height:10px; border-radius:999px; overflow:hidden; display:flex; background:#E2E8F0; margin:8px 0 14px; }
+ .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+ .box { border:1px solid #E2E8F0; border-radius:12px; padding:11px 13px; background:#FFFFFF; }
+ .box-title { font-size:10.5px; font-weight:700; color:#0D946E; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:5px; }
+ .foot { margin-top:16px; padding-top:8px; border-top:1px solid #E2E8F0; font-family:JetBrains Mono,monospace; font-size:9.5px; color:#64748B; display:flex; justify-content:space-between; }
+ </style></head><body>
+ <div class="hdr">
+ <div class="brand">TACTICA<span>.SIM</span> · ${escapeHtml(tr('Coach Pre-Match Tactical Dossier', '教练赛前定量战术简报', 'Dossier Tattico Pre-Gara'))}</div>
+ <div class="meta">Empirical Bayes Dixon-Coles + 12×8 Spatial xT<br/>${new Date().toISOString().slice(0, 10)} · Clean-Room EdTech</div>
+ </div>
+ <div class="match-card">
+ <div class="team">${renderClubCrestSVG(myEng, '')}<div><div class="team-name">${escapeHtml(myEng.name)}</div><div class="team-sub">${escapeHtml(myEng.code)} · ${escapeHtml(myEng.form)} · GF ${myEng.homeGF.toFixed(2)}</div></div></div>
+ <div class="score-box"><div style="font-size:17px;font-weight:800;color:#0D946E">xG ${myLam.toFixed(2)} : ${oppLam.toFixed(2)}</div><div style="font-size:11px;color:#475569">${escapeHtml(tr('Modal', '众数比分', 'Moda'))}: ${model.modalScore.h}-${model.modalScore.a} (${(model.modalScore.prob * 100).toFixed(1)}%)</div></div>
+ <div class="team" style="flex-direction:row-reverse;text-align:right">${renderClubCrestSVG(oppEng, '')}<div><div class="team-name">${escapeHtml(oppEng.name)}</div><div class="team-sub">${escapeHtml(oppEng.code)} · ${escapeHtml(oppEng.form)} · GF ${oppEng.homeGF.toFixed(2)}</div></div></div>
+ </div>
+ <div style="display:flex;justify-content:space-between;font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700">
+ <span style="color:#059669">${escapeHtml(myEng.code)} ${myWin.toFixed(1)}%</span>
+ <span style="color:#64748B">${escapeHtml(tr('Draw', '平局', 'Pareggio'))} ${drawP.toFixed(1)}%</span>
+ <span style="color:#2563EB">${escapeHtml(oppEng.code)} ${oppWin.toFixed(1)}%</span>
+ </div>
+ <div class="bar"><div style="width:${myWin.toFixed(1)}%;background:#10B981"></div><div style="width:${drawP.toFixed(1)}%;background:#94A3B8"></div><div style="width:${oppWin.toFixed(1)}%;background:#2563EB"></div></div>
+ <div class="grid2">
+ <div class="box"><div class="box-title">${escapeHtml(tr('Recommended Counter-Tactic', '推荐克制战术与诊断', 'Contromisura Consigliata'))}</div><div style="font-size:13px;font-weight:800;margin-bottom:4px">★ ${escapeHtml(getTacticLabel(bestCmd))}</div><div style="font-size:11px;color:#334155;line-height:1.45">${escapeHtml(note)}</div></div>
+ <div class="box"><div class="box-title">${escapeHtml(tr('Spatial xT ↔ Dixon-Coles Coupling', '空间 xT ↔ Dixon-Coles 耦合参数', 'Accoppiamento xT ↔ Dixon-Coles'))}</div><div style="font-family:JetBrains Mono,monospace;font-size:10.5px;color:#334155;line-height:1.6">ρ (Dixon-Coles) = ${options.rho.toFixed(3)} · H = ${model.shannonEntropy.toFixed(2)}<br/>Zone 14 ΔxT = ${cpl.deltaZone14Pct >= 0 ? '+' : ''}${cpl.deltaZone14Pct.toFixed(1)}% · Flank ΔxT = ${cpl.deltaFlankPct >= 0 ? '+' : ''}${cpl.deltaFlankPct.toFixed(1)}%<br/>λ Attack Mult = ×${bestMods.userMult.toFixed(3)} · Opp Exposure = ×${bestMods.oppMult.toFixed(3)}</div></div>
+ </div>
+ <div><div style="font-size:11px;font-weight:700;color:#0D946E;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">${escapeHtml(tr(`12×8 Spatial Markov Expected Threat (xT) Surface — ${getTacticLabel(bestCmd)} (Zone 14 Outlined)`, `12×8 空间马尔可夫预期威胁（xT）热力图 — ${getTacticLabel(bestCmd)}（蓝框标注 14 区）`, `Superficie Markov xT 12×8 — ${getTacticLabel(bestCmd)} (Zona 14 evidenziata)`))}</div>${xtSvg}</div>
+ ${mcSection}
+ <div class="foot"><span>TACTICA.SIM S.r.l. · Sports Tech SaaS &amp; EdTech (ATECO 62.01.00)</span><span>Zero Odds · GDPR Art. 8 Compliant · Ready for Locker-Room Print / Save as PDF</span></div>
+ </body></html>`;
+
+ // Render inside hidden print iframe so popup blockers never interrupt mobile or desktop PDF export
+ const prevFrame = document.getElementById('tactica-print-frame');
+ if (prevFrame) prevFrame.remove();
+ const iframe = document.createElement('iframe');
+ iframe.id = 'tactica-print-frame';
+ iframe.style.position = 'fixed';
+ iframe.style.right = '0';
+ iframe.style.bottom = '0';
+ iframe.style.width = '0';
+ iframe.style.height = '0';
+ iframe.style.border = '0';
+ document.body.appendChild(iframe);
+ const doc = iframe.contentWindow.document;
+ doc.open();
+ doc.write(docHtml);
+ doc.close();
+ iframe.contentWindow.focus();
+ setTimeout(() => {
+ try { iframe.contentWindow.print(); } catch (e) {}
+ }, 220);
+ }
+
  function openCoachTacticalBriefModal() {
  const { fixture, options, userSide, myEng, oppEng } = buildCoachMatchBundle();
  const model = computePoissonMatchModel(fixture.home, fixture.away, fixture.league, options);
@@ -4414,34 +4777,42 @@
  'TACTICA.SIM Studio Allenatore • Report Quantitativo Pre-Gara'
  );
  document.getElementById('cb-title').textContent = `${myEng.code} vs ${oppEng.code} • ${tr('Match-Prep Brief', '赛前战术简报', 'Report Pre-Gara')}`;
- document.getElementById('cb-btn-copy').textContent = tr('📋 Copy Brief', '📋 复制战术简报', '📋 Copia Report');
+ const pdfBtn = document.getElementById('cb-btn-pdf');
+ if (pdfBtn) {
+ pdfBtn.textContent = tr(
+ '🖨️ Print / Save Visual PDF (xT + Monte Carlo)',
+ '🖨️ 导出图文 PDF 战术简报（含 xT 热力图）',
+ '🖨️ Stampa / Salva Report PDF (xT + Monte Carlo)'
+ );
+ }
+ document.getElementById('cb-btn-copy').textContent = tr('📋 Copy Text', '📋 复制纯文本', '📋 Copia Testo');
  document.getElementById('cb-btn-close').textContent = tr('Close', '关闭', 'Chiudi');
 
  const note = state.lang === 'it' ? bestMods.noteIt : state.lang === 'cn' ? bestMods.noteCn : bestMods.noteEn;
  const briefText = tr(
  `=== TACTICA.SIM MATCH-PREP BRIEF ===
 Matchup: ${myEng.name} (${myEng.form} ${myEng.styleEn}) vs ${oppEng.name} (${oppEng.form} ${oppEng.styleEn})
-Model: Dixon-Coles Correlated Double-Poisson (ρ = ${options.rho.toFixed(2)}, Avg ${options.homeAvg}/${options.awayAvg})
+Model: Coupled Spatial xT + Dixon-Coles Double-Poisson (ρ = ${options.rho.toFixed(2)}, Avg ${options.homeAvg}/${options.awayAvg})
 Expected Goals (xG): ${myEng.code} ${myLam.toFixed(2)} — ${oppLam.toFixed(2)} ${oppEng.code}
 Outcome Split: Win ${myWin.toFixed(1)}% | Draw ${drawP.toFixed(1)}% | Loss ${oppWin.toFixed(1)}%
 Most Likely Score (Modal): ${model.modalScore.h}-${model.modalScore.a} (${(model.modalScore.prob * 100).toFixed(1)}%)
-Recommended Counter-Tactic: ${getTacticLabel(bestCmd)}
+Recommended Counter-Tactic: ${getTacticLabel(bestCmd)} (xT-coupled λ×${bestMods.userMult.toFixed(3)})
 Diagnosis: ${note}`,
  `=== TACTICA.SIM 赛前定量战术简报 ===
 对阵双方：${myEng.name}（${myEng.form} ${myEng.styleCn}） vs ${oppEng.name}（${oppEng.form} ${oppEng.styleCn}）
-底层模型：Dixon-Coles 相关性修正双泊松（ρ = ${options.rho.toFixed(2)}，环境均值 ${options.homeAvg}/${options.awayAvg}）
+底层模型：12×8 空间 xT 耦合 Dixon-Coles 双泊松（ρ = ${options.rho.toFixed(2)}，环境均值 ${options.homeAvg}/${options.awayAvg}）
 预期进球（xG）：${myEng.code} ${myLam.toFixed(2)} — ${oppLam.toFixed(2)} ${oppEng.code}
 胜平负分布：我方胜 ${myWin.toFixed(1)}% | 平局 ${drawP.toFixed(1)}% | 对手胜 ${oppWin.toFixed(1)}%
 众数比分：${model.modalScore.h}-${model.modalScore.a}（${(model.modalScore.prob * 100).toFixed(1)}%）
-推荐临场克制战术：${getTacticLabel(bestCmd)}
+推荐临场克制战术：${getTacticLabel(bestCmd)}（空间 xT 耦合 λ×${bestMods.userMult.toFixed(3)}）
 诊断建议：${note}`,
  `=== TACTICA.SIM REPORT TATTICO PRE-GARA ===
 Sfida: ${myEng.name} (${myEng.form} ${myEng.styleIt}) vs ${oppEng.name} (${oppEng.form} ${oppEng.styleIt})
-Modello: Doppio Poisson con Correzione Dixon-Coles (ρ = ${options.rho.toFixed(2)}, Media ${options.homeAvg}/${options.awayAvg})
+Modello: Spatial xT Accoppiato + Doppio Poisson Dixon-Coles (ρ = ${options.rho.toFixed(2)}, Media ${options.homeAvg}/${options.awayAvg})
 Gol Attesi (xG): ${myEng.code} ${myLam.toFixed(2)} — ${oppLam.toFixed(2)} ${oppEng.code}
 Probabilità: Vittoria ${myWin.toFixed(1)}% | Pareggio ${drawP.toFixed(1)}% | Sconfitta ${oppWin.toFixed(1)}%
 Risultato Moda: ${model.modalScore.h}-${model.modalScore.a} (${(model.modalScore.prob * 100).toFixed(1)}%)
-Contromisura Consigliata: ${getTacticLabel(bestCmd)}
+Contromisura Consigliata: ${getTacticLabel(bestCmd)} (accoppiamento xT λ×${bestMods.userMult.toFixed(3)})
 Diagnosi Tattica: ${note}`
  );
 
@@ -4499,8 +4870,8 @@ Diagnosi Tattica: ${note}`
  <div class="flex items-center gap-2 flex-1 min-w-0">
  ${renderClubCrestSVG(myEng, 'w-8 h-8 shrink-0')}
  <div class="min-w-0">
- <div class="text-xs font-bold text-white truncate">${myEng.name}</div>
- <div class="text-[10.5px] text-emeraldai">${myEng.form}</div>
+ <div class="text-xs font-bold text-white truncate">${escapeHtml(myEng.name)}</div>
+ <div class="text-[10.5px] text-emeraldai">${escapeHtml(myEng.form)}</div>
  </div>
  </div>
  <div class="text-center px-1.5 shrink-0 font-mono">
@@ -4509,8 +4880,8 @@ Diagnosi Tattica: ${note}`
  </div>
  <div class="flex items-center justify-end gap-2 flex-1 min-w-0 text-right">
  <div class="min-w-0">
- <div class="text-xs font-bold text-white truncate">${oppEng.name}</div>
- <div class="text-[10.5px] text-cyanai">${oppEng.form}</div>
+ <div class="text-xs font-bold text-white truncate">${escapeHtml(oppEng.name)}</div>
+ <div class="text-[10.5px] text-cyanai">${escapeHtml(oppEng.form)}</div>
  </div>
  ${renderClubCrestSVG(oppEng, 'w-8 h-8 shrink-0')}
  </div>
@@ -4518,9 +4889,9 @@ Diagnosi Tattica: ${note}`
 
  <div>
  <div class="flex justify-between font-mono text-[11px] mb-1.5">
- <span class="text-emeraldai font-semibold">${myEng.code} ${myWin.toFixed(1)}%</span>
+ <span class="text-emeraldai font-semibold">${escapeHtml(myEng.code)} ${myWin.toFixed(1)}%</span>
  <span class="text-slate-400">${tr('Draw', '平局', 'Pari')} ${drawP.toFixed(1)}%</span>
- <span class="text-cyanai font-semibold">${oppEng.code} ${oppWin.toFixed(1)}%</span>
+ <span class="text-cyanai font-semibold">${escapeHtml(oppEng.code)} ${oppWin.toFixed(1)}%</span>
  </div>
  <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden flex">
  <div class="bg-emeraldai transition-all duration-300" style="width: ${myWin.toFixed(1)}%"></div>
@@ -4556,9 +4927,9 @@ Diagnosi Tattica: ${note}`
  }
  document.getElementById('coach-studio-title').textContent = tr('Coach Workbench', '教练工作台', 'Area Allenatore');
  document.getElementById('coach-studio-sub').textContent = tr(
- 'Custom squad metrics, 1,000× Monte Carlo & 2D pitch lab.',
- '自定义双方参数，一键进行双泊松与蒙特卡洛推演。',
- 'Dati personalizzati, Monte Carlo 1.000× e campo 2D.'
+ 'Custom squad metrics, 4,000× Monte Carlo (1,000×/tactic) & 2D xT pitch.',
+ '自定义双方参数，4,000 场蒙特卡洛（每方案 1,000 场）与 2D xT 推演。',
+ 'Dati personalizzati, Monte Carlo 4.000× (1.000×/tattica) e campo 2D.'
  );
 
  document.getElementById('coach-presets-bar').innerHTML = COACH_SCENARIO_PRESETS.map(p => `
@@ -4592,11 +4963,11 @@ Diagnosi Tattica: ${note}`
  <div class="grid grid-cols-3 gap-2">
  <div class="col-span-2">
  <label class="block text-[10px] font-mono text-slate-400 mb-1">${tr('Team Name', '球队名称', 'Nome Squadra')}</label>
- <input type="text" maxlength="24" value="${tm.name}" oninput="updateCoachTeamField('${teamKey}', 'name', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-appbg border border-borderdim text-xs font-bold text-white focus:outline-none focus:border-cyanai" />
+ <input type="text" maxlength="24" value="${escapeHtml(tm.name)}" oninput="updateCoachTeamField('${teamKey}', 'name', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-appbg border border-borderdim text-xs font-bold text-white focus:outline-none focus:border-cyanai" />
  </div>
  <div>
  <label class="block text-[10px] font-mono text-slate-400 mb-1">${tr('Code', '简码', 'Sigla')}</label>
- <input type="text" maxlength="3" value="${tm.code}" oninput="updateCoachTeamField('${teamKey}', 'code', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-appbg border border-borderdim text-xs font-mono font-extrabold uppercase ${accent} focus:outline-none focus:border-cyanai" />
+ <input type="text" maxlength="3" value="${escapeHtml(tm.code)}" oninput="updateCoachTeamField('${teamKey}', 'code', this.value)" class="w-full px-2.5 py-1.5 rounded-xl bg-appbg border border-borderdim text-xs font-mono font-extrabold uppercase ${accent} focus:outline-none focus:border-cyanai" />
  </div>
  </div>
 
@@ -4712,8 +5083,8 @@ Diagnosi Tattica: ${note}`
  '启动 2D 战术推演',
  'Avvia Simulazione 2D'
  );
- document.getElementById('btn-coach-mc').textContent = tr('Monte Carlo 1,000×', '蒙特卡洛 1,000×', 'Monte Carlo 1.000×');
- document.getElementById('btn-coach-brief').textContent = tr('Match Brief', '战术简报', 'Report Gara');
+ document.getElementById('btn-coach-mc').textContent = tr('Monte Carlo 4,000×', '蒙特卡洛 4,000×', 'Monte Carlo 4.000×');
+ document.getElementById('btn-coach-brief').textContent = tr('Match Brief / PDF', '战术简报 / PDF', 'Report / PDF');
  document.getElementById('coach-profiles-heading').textContent = tr('Saved Opponents', '对手档案库', 'Avversari Salvati');
  document.getElementById('btn-coach-save-profile').textContent = tr('+ Save', '+ 保存当前', '+ Salva');
 
@@ -4726,13 +5097,13 @@ Diagnosi Tattica: ${note}`
  <div class="flex items-center gap-2.5 min-w-0">
  ${renderClubCrestSVG(p.oppTeam, 'w-7 h-7 shrink-0')}
  <div class="min-w-0">
- <div class="text-xs font-semibold text-white truncate">${p.label}</div>
+ <div class="text-xs font-semibold text-white truncate">${escapeHtml(p.label)}</div>
  <div class="text-[10.5px] font-mono text-slate-400">GF ${p.oppTeam.homeGF.toFixed(2)} · GA ${p.oppTeam.homeGA.toFixed(2)}</div>
  </div>
  </div>
  <div class="flex items-center gap-1.5 shrink-0">
- <button onclick="loadCoachProfile('${p.id}')" class="px-2.5 py-1 rounded-lg bg-cyanai/15 hover:bg-cyanai/25 text-cyanai text-[11px] font-semibold">${tr('Load', '载入', 'Carica')}</button>
- <button onclick="deleteCoachProfile('${p.id}')" class="px-1.5 py-1 rounded-lg text-slate-500 hover:text-coralai text-xs">✕</button>
+ <button onclick="loadCoachProfile('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg bg-cyanai/15 hover:bg-cyanai/25 text-cyanai text-[11px] font-semibold">${tr('Load', '载入', 'Carica')}</button>
+ <button onclick="deleteCoachProfile('${escapeHtml(p.id)}')" class="px-1.5 py-1 rounded-lg text-slate-500 hover:text-coralai text-xs">✕</button>
  </div>
  </div>
  `).join('');
@@ -6872,6 +7243,15 @@ Diagnosi Tattica: ${note}`
  club: 'club', profile: 'club', profilo: 'club', me: 'club'
  };
  if (viewMap[rawView]) initialView = viewMap[rawView];
+
+ const rawApi = urlParams.get('api');
+ if (rawApi !== null) {
+ state.apiBase = normalizeApiBase(rawApi);
+ } else {
+ try {
+ state.apiBase = normalizeApiBase(localStorage.getItem(API_BASE_STORAGE_KEY) || '');
+ } catch (e) { state.apiBase = ''; }
+ }
  } catch (e) {}
  applyAppTheme(state.equippedTheme || 'calcio');
  const nameIn = document.getElementById('input-club-name');
@@ -6880,6 +7260,11 @@ Diagnosi Tattica: ${note}`
  if (codeIn) codeIn.value = state.customClub.code;
  loadCalibratedEuropeParams();
  loadXtMarkovGrid();
+ if (state.apiBase) {
+ probeAndSyncFastApi(state.apiBase);
+ } else {
+ renderApiBridgeUi();
+ }
  if (initialView) {
  switchMainTab(initialView);
  } else {

@@ -1,0 +1,31 @@
+services:
+  tactica-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tactica-sim-api:3.16
+    container_name: tactica-sim-api
+    ports:
+      - "8000:8000"
+    environment:
+      - TACTICA_CORS_ORIGINS=*
+      - TACTICA_REFIT_ON_START=0
+    restart: unless-stopped
+
+  tactica-web:
+    image: nginx:1.27-alpine
+    container_name: tactica-sim-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./manifest.webmanifest:/usr/share/nginx/html/manifest.webmanifest:ro
+      - ./sw.js:/usr/share/nginx/html/sw.js:ro
+      - ./favicon.ico:/usr/share/nginx/html/favicon.ico:ro
+      - ./favicon.svg:/usr/share/nginx/html/favicon.svg:ro
+      - ./calibrated_europe_params.json:/usr/share/nginx/html/calibrated_europe_params.json:ro
+      - ./xt_markov_grid.json:/usr/share/nginx/html/xt_markov_grid.json:ro
+      - ./assets:/usr/share/nginx/html/assets:ro
+    depends_on:
+      - tactica-api
+    restart: unless-stopped

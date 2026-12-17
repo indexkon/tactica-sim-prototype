@@ -1,9 +1,10 @@
 /* TACTICA.SIM Service Worker — Enables native WebAPK installation & resilient offline app shell */
-const CACHE_NAME = 'tactica-sim-pwa-v1';
+const CACHE_NAME = 'tactica-sim-pwa-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
+  './assets/styles.css',
   './favicon.svg',
   './favicon.ico',
   './assets/icons/icon.svg',

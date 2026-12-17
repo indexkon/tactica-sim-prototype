@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "3.15-bayes-big5",
+  "schemaVersion": "3.16-bayes-big5-ci",
   "engine": "TimeDecayedBayesDixonColes",
   "dataSource": "Real Europe Big-5 Clean-Room Scorelines 2023-2026 (5256 matches, europe_big5_cleanroom_2023_2026.csv)",
   "dateRange": {
@@ -20,14 +20,14 @@
     "bayesRPS": 0.20282,
     "rpsImprovementPct": 2.41,
     "baselineLogLoss": 1.01286,
-    "bayesLogLoss": 0.99356,
-    "logLossImprovementPct": 1.91,
+    "bayesLogLoss": 0.99357,
+    "logLossImprovementPct": 1.9,
     "baselineBrier": 0.60425,
     "bayesBrier": 0.59259,
     "brierImprovementPct": 1.93,
     "baselineECE": 0.02868,
-    "bayesECE": 0.0083,
-    "eceImprovementPct": 71.06
+    "bayesECE": 0.00813,
+    "eceImprovementPct": 71.65
   },
   "ablationStudy": [
     {
@@ -41,18 +41,18 @@
     {
       "step": "2. + Dixon-Coles MLE (rho)",
       "key": "dc_mle",
-      "RPS": 0.20408,
-      "LogLoss": 0.99769,
-      "Brier": 0.59504,
-      "ECE": 0.01329
+      "RPS": 0.20409,
+      "LogLoss": 0.99776,
+      "Brier": 0.59508,
+      "ECE": 0.01338
     },
     {
       "step": "3. + Exponential Time Decay (xi=0.002)",
       "key": "dc_time_decay",
-      "RPS": 0.20345,
-      "LogLoss": 0.99652,
-      "Brier": 0.59406,
-      "ECE": 0.01212
+      "RPS": 0.20347,
+      "LogLoss": 0.99664,
+      "Brier": 0.59413,
+      "ECE": 0.01199
     },
     {
       "step": "4. + Empirical Bayes L2 Shrinkage (Full)",
@@ -60,12 +60,12 @@
       "RPS": 0.20282,
       "LogLoss": 0.99357,
       "Brier": 0.59259,
-      "ECE": 0.0083
+      "ECE": 0.00813
     }
   ],
   "leagues": {
     "calcio": {
-      "schemaVersion": "3.15-bayes-big5",
+      "schemaVersion": "3.16-bayes-big5-ci",
       "leagueId": "calcio",
       "leagueName": "Serie A (Calcio Classic)",
       "engine": "TimeDecayedBayesDixonColes",
@@ -81,9 +81,9 @@
         "priorVar": 0.25
       },
       "global": {
-        "mu": 0.10859,
-        "homeAdvantage": 0.10915,
-        "rho": -0.03209,
+        "mu": 0.1087,
+        "homeAdvantage": 0.10907,
+        "rho": -0.03205,
         "leagueHomeAvg": 1.35,
         "leagueAwayAvg": 1.1825
       },
@@ -96,7 +96,7 @@
         "bayesLogLoss": 0.98832,
         "logLossImprovementPct": 1.96,
         "baselineBrier": 0.60338,
-        "bayesBrier": 0.59076,
+        "bayesBrier": 0.59075,
         "brierImprovementPct": 2.09,
         "baselineECE": 0.03196,
         "bayesECE": 0.01836,
@@ -104,234 +104,284 @@
       },
       "teams": {
         "AMB": {
-          "alpha": 0.66187,
-          "beta": -0.33241,
+          "alpha": 0.66186,
+          "beta": -0.33245,
           "homeGF": 2.35,
           "homeGA": 0.84,
           "awayGF": 2.16,
           "awayGA": 0.77,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.23318,
+          "betaCI95": 0.27138
         },
         "BRG": {
-          "alpha": 0.33388,
-          "beta": -0.25932,
+          "alpha": 0.33387,
+          "beta": -0.25935,
           "homeGF": 1.81,
           "homeGA": 0.96,
           "awayGF": 1.72,
           "awayGA": 1.05,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24422,
+          "betaCI95": 0.26562
         },
         "CAG": {
-          "alpha": -0.04649,
-          "beta": 0.11886,
+          "alpha": -0.0465,
+          "beta": 0.11882,
           "homeGF": 1.3,
           "homeGA": 1.46,
           "awayGF": 0.84,
           "awayGA": 1.65,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.26197,
+          "betaCI95": 0.24659
         },
         "CAP": {
-          "alpha": 0.32153,
-          "beta": -0.33714,
+          "alpha": 0.32152,
+          "beta": -0.33719,
           "homeGF": 1.89,
           "homeGA": 0.77,
           "awayGF": 1.26,
           "awayGA": 1.19,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24466,
+          "betaCI95": 0.26999
         },
         "COM": {
-          "alpha": 0.33399,
-          "beta": -0.28331,
+          "alpha": 0.334,
+          "beta": -0.28335,
           "homeGF": 1.66,
           "homeGA": 1.08,
           "awayGF": 1.34,
           "awayGA": 1.05,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.25027,
+          "betaCI95": 0.2761
         },
         "CRE": {
-          "alpha": -0.28333,
-          "beta": 0.15396,
+          "alpha": -0.2834,
+          "beta": 0.1539,
           "homeGF": 0.95,
           "homeGA": 1.53,
           "awayGF": 0.74,
           "awayGA": 1.47,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.31561,
+          "betaCI95": 0.27146
         },
         "EMP": {
           "alpha": -0.26293,
-          "beta": 0.15483,
+          "beta": 0.15479,
           "homeGF": 0.66,
           "homeGA": 1.29,
           "awayGF": 0.97,
           "awayGA": 1.68,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.34486,
+          "betaCI95": 0.29476
         },
         "FEL": {
           "alpha": 0.17766,
-          "beta": -0.08245,
+          "beta": -0.08249,
           "homeGF": 1.49,
           "homeGA": 0.93,
           "awayGF": 1.32,
           "awayGA": 1.26,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25086,
+          "betaCI95": 0.25567
         },
         "FLR": {
-          "alpha": 0.12857,
-          "beta": -0.0542,
+          "alpha": 0.12856,
+          "beta": -0.05424,
           "homeGF": 1.58,
           "homeGA": 1.07,
           "awayGF": 1.26,
           "awayGA": 1.33,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25306,
+          "betaCI95": 0.25456
         },
         "FRO": {
-          "alpha": -0.03338,
-          "beta": 0.2975,
+          "alpha": -0.03329,
+          "beta": 0.29759,
           "homeGF": 1.47,
           "homeGA": 1.68,
           "awayGF": 0.84,
           "awayGA": 1.95,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.45523,
+          "betaCI95": 0.39597
         },
         "GEN": {
-          "alpha": -0.05128,
-          "beta": -0.01142,
+          "alpha": -0.05129,
+          "beta": -0.01147,
           "homeGF": 1.23,
           "homeGA": 1.28,
           "awayGF": 0.93,
           "awayGA": 1.26,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.26201,
+          "betaCI95": 0.25234
         },
         "LEC": {
-          "alpha": -0.3876,
-          "beta": 0.0384,
+          "alpha": -0.38767,
+          "beta": 0.03836,
           "homeGF": 0.75,
           "homeGA": 1.44,
           "awayGF": 0.77,
           "awayGA": 1.4,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.28163,
+          "betaCI95": 0.24935
         },
         "MIL": {
           "alpha": 0.27717,
-          "beta": -0.18466,
+          "beta": -0.18471,
           "homeGF": 1.63,
           "homeGA": 0.95,
           "awayGF": 1.7,
           "awayGA": 1.28,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24635,
+          "betaCI95": 0.2614
         },
         "MON": {
-          "alpha": -0.28988,
-          "beta": 0.26373,
+          "alpha": -0.28987,
+          "beta": 0.26371,
           "homeGF": 0.95,
           "homeGA": 1.5,
           "awayGF": 0.82,
           "awayGA": 1.66,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.34871,
+          "betaCI95": 0.28648
         },
         "PAR": {
-          "alpha": -0.23652,
-          "beta": -0.01524,
+          "alpha": -0.23656,
+          "beta": -0.01528,
           "homeGF": 1.08,
           "homeGA": 1.39,
           "awayGF": 0.82,
           "awayGA": 1.34,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.28185,
+          "betaCI95": 0.25856
         },
         "PIS": {
-          "alpha": -0.45661,
-          "beta": 0.37079,
+          "alpha": -0.45649,
+          "beta": 0.37076,
           "homeGF": 0.47,
           "homeGA": 1.37,
           "awayGF": 0.89,
           "awayGA": 2.37,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.33298,
+          "betaCI95": 0.25926
         },
         "PRT": {
           "alpha": 0.26833,
-          "beta": -0.30808,
+          "beta": -0.30811,
           "homeGF": 1.56,
           "homeGA": 1.02,
           "awayGF": 1.46,
           "awayGA": 0.93,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24654,
+          "betaCI95": 0.26852
         },
         "SAL": {
-          "alpha": -0.22819,
-          "beta": 0.45117,
+          "alpha": -0.2281,
+          "beta": 0.45124,
           "homeGF": 0.89,
           "homeGA": 2.0,
           "awayGF": 0.79,
           "awayGA": 2.26,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.4868,
+          "betaCI95": 0.37485
         },
         "SAS": {
-          "alpha": 0.0446,
-          "beta": 0.10775,
+          "alpha": 0.04463,
+          "beta": 0.10771,
           "homeGF": 1.26,
           "homeGA": 1.58,
           "awayGF": 1.08,
           "awayGA": 1.71,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.27501,
+          "betaCI95": 0.26286
         },
         "TBR": {
-          "alpha": 0.0867,
-          "beta": -0.1311,
+          "alpha": 0.08669,
+          "beta": -0.13115,
           "homeGF": 1.46,
           "homeGA": 1.14,
           "awayGF": 1.19,
           "awayGA": 1.11,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25477,
+          "betaCI95": 0.25808
         },
         "TOR": {
-          "alpha": 0.28889,
-          "beta": -0.32991,
+          "alpha": 0.28888,
+          "beta": -0.32996,
           "homeGF": 1.61,
           "homeGA": 0.74,
           "awayGF": 1.42,
           "awayGA": 1.02,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24571,
+          "betaCI95": 0.26976
         },
         "TRG": {
-          "alpha": -0.02071,
-          "beta": 0.09081,
+          "alpha": -0.02073,
+          "beta": 0.09077,
           "homeGF": 1.09,
           "homeGA": 0.98,
           "awayGF": 1.0,
           "awayGA": 1.54,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.26067,
+          "betaCI95": 0.248
         },
         "UDI": {
-          "alpha": -0.00639,
-          "beta": 0.01102,
+          "alpha": -0.0064,
+          "beta": 0.01097,
           "homeGF": 1.07,
           "homeGA": 1.35,
           "awayGF": 1.09,
           "awayGA": 1.4,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25959,
+          "betaCI95": 0.25132
         },
         "VEN": {
-          "alpha": -0.24035,
-          "beta": 0.10484,
+          "alpha": -0.24038,
+          "beta": 0.10483,
           "homeGF": 0.89,
           "homeGA": 1.16,
           "awayGF": 0.79,
           "awayGA": 1.79,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.38934,
+          "betaCI95": 0.33299
         },
         "VER": {
-          "alpha": -0.37952,
-          "beta": 0.1722,
+          "alpha": -0.37958,
+          "beta": 0.17215,
           "homeGF": 0.88,
           "homeGA": 1.58,
           "awayGF": 0.82,
           "awayGA": 1.54,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.28172,
+          "betaCI95": 0.24377
         }
       }
     },
     "albion": {
-      "schemaVersion": "3.15-bayes-big5",
+      "schemaVersion": "3.16-bayes-big5-ci",
       "leagueId": "albion",
       "leagueName": "Premier League (Albion League)",
       "engine": "TimeDecayedBayesDixonColes",
@@ -347,9 +397,9 @@
         "priorVar": 0.25
       },
       "global": {
-        "mu": 0.24222,
-        "homeAdvantage": 0.16892,
-        "rho": -0.10079,
+        "mu": 0.24221,
+        "homeAdvantage": 0.16897,
+        "rho": -0.10084,
         "leagueHomeAvg": 1.6132,
         "leagueAwayAvg": 1.3746
       },
@@ -362,7 +412,7 @@
         "bayesLogLoss": 1.0023,
         "logLossImprovementPct": 1.65,
         "baselineBrier": 0.60925,
-        "bayesBrier": 0.60022,
+        "bayesBrier": 0.60021,
         "brierImprovementPct": 1.48,
         "baselineECE": 0.03872,
         "bayesECE": 0.01664,
@@ -370,234 +420,284 @@
       },
       "teams": {
         "BDF": {
-          "alpha": 0.02653,
-          "beta": 0.35919,
+          "alpha": 0.02692,
+          "beta": 0.35926,
           "homeGF": 1.47,
           "homeGA": 1.95,
           "awayGF": 1.26,
           "awayGA": 2.53,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.42427,
+          "betaCI95": 0.36483
         },
         "DOR": {
-          "alpha": 0.13567,
-          "beta": -0.08952,
+          "alpha": 0.13556,
+          "beta": -0.08945,
           "homeGF": 1.39,
           "homeGA": 1.12,
           "awayGF": 1.6,
           "awayGA": 1.81,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.2462,
+          "betaCI95": 0.24866
         },
         "ELH": {
-          "alpha": -0.02967,
-          "beta": 0.10001,
+          "alpha": -0.02971,
+          "beta": 0.09998,
           "homeGF": 1.42,
           "homeGA": 1.61,
           "awayGF": 1.25,
           "awayGA": 1.91,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25339,
+          "betaCI95": 0.24067
         },
         "EML": {
-          "alpha": -0.42222,
+          "alpha": -0.42213,
           "beta": 0.30365,
           "homeGF": 0.79,
           "homeGA": 1.79,
           "awayGF": 0.95,
           "awayGA": 2.42,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.38691,
+          "betaCI95": 0.30084
         },
         "HMP": {
-          "alpha": -0.56835,
-          "beta": 0.38298,
+          "alpha": -0.56851,
+          "beta": 0.38301,
           "homeGF": 0.68,
           "homeGA": 2.47,
           "awayGF": 0.68,
           "awayGA": 2.05,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.40778,
+          "betaCI95": 0.295
         },
         "LAN": {
-          "alpha": -0.22985,
-          "beta": 0.24522,
+          "alpha": -0.22979,
+          "beta": 0.24523,
           "homeGF": 0.97,
           "homeGA": 1.89,
           "awayGF": 1.11,
           "awayGA": 2.13,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.28473,
+          "betaCI95": 0.24764
         },
         "MCB": {
-          "alpha": 0.42088,
-          "beta": -0.41245,
+          "alpha": 0.42077,
+          "beta": -0.41256,
           "homeGF": 2.44,
           "homeGA": 0.93,
           "awayGF": 1.86,
           "awayGA": 1.05,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.23536,
+          "betaCI95": 0.26501
         },
         "MCR": {
-          "alpha": 0.18815,
-          "beta": -0.10215,
+          "alpha": 0.18805,
+          "beta": -0.10211,
           "homeGF": 1.63,
           "homeGA": 1.4,
           "awayGF": 1.35,
           "awayGA": 1.44,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24375,
+          "betaCI95": 0.24893
         },
         "MDL": {
-          "alpha": 0.1705,
-          "beta": -0.1038,
+          "alpha": 0.1704,
+          "beta": -0.10374,
           "homeGF": 2.0,
           "homeGA": 1.23,
           "awayGF": 1.33,
           "awayGA": 1.6,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24451,
+          "betaCI95": 0.24886
         },
         "MRB": {
           "alpha": -0.10442,
-          "beta": -0.17679,
+          "beta": -0.17669,
           "homeGF": 1.3,
           "homeGA": 1.19,
           "awayGF": 0.96,
           "awayGA": 1.35,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25601,
+          "betaCI95": 0.25139
         },
         "MRY": {
-          "alpha": 0.35975,
-          "beta": -0.14349,
+          "alpha": 0.35966,
+          "beta": -0.14343,
           "homeGF": 2.19,
           "homeGA": 0.93,
           "awayGF": 1.93,
           "awayGA": 1.44,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.23775,
+          "betaCI95": 0.25139
         },
         "NLR": {
-          "alpha": 0.34213,
-          "beta": -0.63645,
+          "alpha": 0.34205,
+          "beta": -0.63621,
           "homeGF": 2.18,
           "homeGA": 0.77,
           "awayGF": 1.88,
           "awayGA": 0.81,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.23762,
+          "betaCI95": 0.27793
         },
         "NLW": {
-          "alpha": 0.07684,
-          "beta": 0.05907,
+          "alpha": 0.07679,
+          "beta": 0.05901,
           "homeGF": 1.67,
           "homeGA": 1.63,
           "awayGF": 1.6,
           "awayGA": 1.58,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24847,
+          "betaCI95": 0.24224
         },
         "SHR": {
-          "alpha": 0.04117,
-          "beta": -0.11728,
+          "alpha": 0.0411,
+          "beta": -0.11726,
           "homeGF": 1.28,
           "homeGA": 1.21,
           "awayGF": 1.44,
           "awayGA": 1.67,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24961,
+          "betaCI95": 0.2494
         },
         "SLD": {
-          "alpha": -0.05694,
-          "beta": -0.08012,
+          "alpha": -0.05697,
+          "beta": -0.08006,
           "homeGF": 1.4,
           "homeGA": 1.32,
           "awayGF": 1.21,
           "awayGA": 1.49,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25467,
+          "betaCI95": 0.24751
         },
         "SSX": {
-          "alpha": 0.10221,
-          "beta": -0.10022,
+          "alpha": 0.10211,
+          "beta": -0.10014,
           "homeGF": 1.58,
           "homeGA": 1.28,
           "awayGF": 1.46,
           "awayGA": 1.65,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24709,
+          "betaCI95": 0.24903
         },
         "SUF": {
-          "alpha": -0.31366,
-          "beta": 0.36007,
+          "alpha": -0.31352,
+          "beta": 0.36018,
           "homeGF": 0.74,
           "homeGA": 2.32,
           "awayGF": 1.16,
           "awayGA": 2.0,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.37412,
+          "betaCI95": 0.29735
         },
         "SYK": {
-          "alpha": -0.28376,
-          "beta": 0.52979,
+          "alpha": -0.28281,
+          "beta": 0.53021,
           "homeGF": 1.0,
           "homeGA": 3.0,
           "awayGF": 0.84,
           "awayGA": 2.47,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.47134,
+          "betaCI95": 0.34527
         },
         "THM": {
-          "alpha": 0.15037,
-          "beta": -0.04267,
+          "alpha": 0.15025,
+          "beta": -0.04261,
           "homeGF": 1.79,
           "homeGA": 1.58,
           "awayGF": 1.32,
           "awayGA": 1.47,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24583,
+          "betaCI95": 0.2468
         },
         "TYN": {
-          "alpha": 0.21422,
-          "beta": -0.04871,
+          "alpha": 0.21412,
+          "beta": -0.04867,
           "homeGF": 2.19,
           "homeGA": 1.26,
           "awayGF": 1.42,
           "awayGA": 1.61,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24297,
+          "betaCI95": 0.24693
         },
         "WLB": {
-          "alpha": 0.18854,
-          "beta": -0.09796,
+          "alpha": 0.18844,
+          "beta": -0.09791,
           "homeGF": 1.84,
           "homeGA": 1.21,
           "awayGF": 1.65,
           "awayGA": 1.56,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24384,
+          "betaCI95": 0.24879
         },
         "WLF": {
-          "alpha": -0.01775,
-          "beta": -0.09291,
+          "alpha": -0.01782,
+          "beta": -0.09287,
           "homeGF": 1.54,
           "homeGA": 1.3,
           "awayGF": 1.19,
           "awayGA": 1.61,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25216,
+          "betaCI95": 0.2481
         },
         "WMD": {
-          "alpha": -0.27332,
-          "beta": 0.12866,
+          "alpha": -0.27355,
+          "beta": 0.12862,
           "homeGF": 1.26,
           "homeGA": 1.68,
           "awayGF": 1.04,
           "awayGA": 1.86,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.26523,
+          "betaCI95": 0.23938
         },
         "WRS": {
-          "alpha": -0.13355,
-          "beta": -0.16634,
+          "alpha": -0.13339,
+          "beta": -0.16642,
           "homeGF": 1.32,
           "homeGA": 1.05,
           "awayGF": 0.89,
           "awayGA": 1.47,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.29234,
+          "betaCI95": 0.28044
         },
         "YRK": {
-          "alpha": 0.01653,
-          "beta": -0.06246,
+          "alpha": 0.01638,
+          "beta": -0.0625,
           "homeGF": 1.53,
           "homeGA": 1.11,
           "awayGF": 1.05,
           "awayGA": 1.84,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.2822,
+          "betaCI95": 0.27476
         }
       }
     },
     "iberia": {
-      "schemaVersion": "3.15-bayes-big5",
+      "schemaVersion": "3.16-bayes-big5-ci",
       "leagueId": "iberia",
       "leagueName": "La Liga (Iberia Cup)",
       "engine": "TimeDecayedBayesDixonColes",
@@ -613,9 +713,9 @@
         "priorVar": 0.25
       },
       "global": {
-        "mu": 0.07682,
-        "homeAdvantage": 0.29412,
-        "rho": 0.01249,
+        "mu": 0.07689,
+        "homeAdvantage": 0.29411,
+        "rho": 0.01246,
         "leagueHomeAvg": 1.5035,
         "leagueAwayAvg": 1.1491
       },
@@ -636,243 +736,295 @@
       },
       "teams": {
         "ALM": {
-          "alpha": -0.02288,
-          "beta": 0.28042,
+          "alpha": -0.02295,
+          "beta": 0.28035,
           "homeGF": 1.16,
           "homeGA": 1.89,
           "awayGF": 1.11,
           "awayGA": 2.05,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.45004,
+          "betaCI95": 0.38594
         },
         "ALV": {
-          "alpha": -0.08399,
-          "beta": -0.01614,
+          "alpha": -0.08396,
+          "beta": -0.0162,
           "homeGF": 1.09,
           "homeGA": 1.07,
           "awayGF": 0.98,
           "awayGA": 1.56,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.2608,
+          "betaCI95": 0.24612
         },
         "AND": {
-          "alpha": 0.21913,
-          "beta": -0.07715,
+          "alpha": 0.21909,
+          "beta": -0.07718,
           "homeGF": 1.63,
           "homeGA": 1.04,
           "awayGF": 1.25,
           "awayGA": 1.47,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24688,
+          "betaCI95": 0.24938
         },
         "AST": {
-          "alpha": -0.48646,
-          "beta": 0.08814,
+          "alpha": -0.48648,
+          "beta": 0.08811,
           "homeGF": 0.47,
           "homeGA": 0.95,
           "awayGF": 0.89,
           "awayGA": 2.21,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.32896,
+          "betaCI95": 0.26702
         },
         "BAR": {
-          "alpha": -0.08726,
-          "beta": -0.0002,
+          "alpha": -0.08728,
+          "beta": -0.00027,
           "homeGF": 1.16,
           "homeGA": 1.16,
           "awayGF": 1.03,
           "awayGA": 1.63,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.26898,
+          "betaCI95": 0.25162
         },
         "BLR": {
-          "alpha": -0.08392,
-          "beta": -0.03933,
+          "alpha": -0.0839,
+          "beta": -0.03938,
           "homeGF": 1.19,
           "homeGA": 1.02,
           "awayGF": 0.82,
           "awayGA": 1.53,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.26056,
+          "betaCI95": 0.24733
         },
         "BSQ": {
           "alpha": 0.05073,
-          "beta": -0.11214,
+          "beta": -0.11217,
           "homeGF": 1.68,
           "homeGA": 0.91,
           "awayGF": 1.09,
           "awayGA": 1.26,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25421,
+          "betaCI95": 0.25049
         },
         "CAT": {
-          "alpha": 0.68743,
-          "beta": -0.29359,
+          "alpha": 0.68741,
+          "beta": -0.29362,
           "homeGF": 2.67,
           "homeGA": 0.89,
           "awayGF": 2.18,
           "awayGA": 1.19,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.23115,
+          "betaCI95": 0.26239
         },
         "CDZ": {
-          "alpha": -0.4439,
+          "alpha": -0.44384,
           "beta": 0.03602,
           "homeGF": 0.84,
           "homeGA": 1.0,
           "awayGF": 0.53,
           "awayGA": 1.89,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.51256,
+          "betaCI95": 0.41694
         },
         "CNR": {
-          "alpha": -0.21746,
-          "beta": 0.0672,
+          "alpha": -0.21748,
+          "beta": 0.0671,
           "homeGF": 1.08,
           "homeGA": 1.29,
           "awayGF": 0.84,
           "awayGA": 1.55,
-          "matches": 76
+          "matches": 76,
+          "alphaCI95": 0.33358,
+          "betaCI95": 0.29387
         },
         "ELC": {
-          "alpha": 0.08392,
-          "beta": 0.07461,
+          "alpha": 0.0839,
+          "beta": 0.07457,
           "homeGF": 1.58,
           "homeGA": 1.0,
           "awayGF": 1.0,
           "awayGA": 2.0,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.28369,
+          "betaCI95": 0.26918
         },
         "GAL": {
-          "alpha": 0.16897,
-          "beta": -0.02414,
+          "alpha": 0.16891,
+          "beta": -0.02417,
           "homeGF": 1.44,
           "homeGA": 1.26,
           "awayGF": 1.33,
           "awayGA": 1.58,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.2491,
+          "betaCI95": 0.24677
         },
         "GIR": {
-          "alpha": 0.01533,
-          "beta": 0.01452,
+          "alpha": 0.01534,
+          "beta": 0.01447,
           "homeGF": 1.77,
           "homeGA": 1.35,
           "awayGF": 1.18,
           "awayGA": 1.47,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25597,
+          "betaCI95": 0.24489
         },
         "GRN": {
-          "alpha": -0.17178,
-          "beta": 0.35313,
+          "alpha": -0.17171,
+          "beta": 0.35307,
           "homeGF": 1.26,
           "homeGA": 1.68,
           "awayGF": 0.74,
           "awayGA": 2.47,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.47313,
+          "betaCI95": 0.3765
         },
         "GTF": {
-          "alpha": -0.30256,
-          "beta": -0.27898,
+          "alpha": -0.30255,
+          "beta": -0.27901,
           "homeGF": 0.93,
           "homeGA": 1.0,
           "awayGF": 0.96,
           "awayGA": 1.3,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.27211,
+          "betaCI95": 0.25849
         },
         "LEV": {
           "alpha": 0.43031,
-          "beta": -0.03374,
+          "beta": -0.03381,
           "homeGF": 2.23,
           "homeGA": 1.37,
           "awayGF": 1.42,
           "awayGA": 1.47,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.23911,
+          "betaCI95": 0.24804
         },
         "LGN": {
-          "alpha": -0.13053,
-          "beta": 0.0508,
+          "alpha": -0.13052,
+          "beta": 0.05077,
           "homeGF": 1.21,
           "homeGA": 1.42,
           "awayGF": 0.84,
           "awayGA": 1.53,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.36517,
+          "betaCI95": 0.32884
         },
         "LVT": {
-          "alpha": 0.05117,
-          "beta": 0.10836,
+          "alpha": 0.05118,
+          "beta": 0.10834,
           "homeGF": 1.37,
           "homeGA": 1.47,
           "awayGF": 1.11,
           "awayGA": 1.74,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.28511,
+          "betaCI95": 0.26689
         },
         "MAD": {
-          "alpha": 0.50795,
-          "beta": -0.37605,
+          "alpha": 0.50793,
+          "beta": -0.37609,
           "homeGF": 2.42,
           "homeGA": 0.77,
           "awayGF": 1.82,
           "awayGA": 0.96,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.23625,
+          "betaCI95": 0.26599
         },
         "MTR": {
           "alpha": 0.32381,
-          "beta": -0.22859,
+          "beta": -0.22862,
           "homeGF": 2.16,
           "homeGA": 0.95,
           "awayGF": 1.35,
           "awayGA": 1.11,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.24267,
+          "betaCI95": 0.25715
         },
         "NVN": {
-          "alpha": -0.02464,
-          "beta": 0.07035,
+          "alpha": -0.02462,
+          "beta": 0.07032,
           "homeGF": 1.19,
           "homeGA": 1.32,
           "awayGF": 1.19,
           "awayGA": 1.65,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.2581,
+          "betaCI95": 0.24232
         },
         "NVR": {
-          "alpha": -0.00206,
-          "beta": -0.02767,
+          "alpha": -0.00204,
+          "beta": -0.02772,
           "homeGF": 1.46,
           "homeGA": 1.28,
           "awayGF": 0.95,
           "awayGA": 1.49,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25663,
+          "betaCI95": 0.24671
         },
         "SNS": {
-          "alpha": 0.12347,
-          "beta": 0.03893,
+          "alpha": 0.12343,
+          "beta": 0.03891,
           "homeGF": 1.46,
           "homeGA": 1.25,
           "awayGF": 1.09,
           "awayGA": 1.32,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.25115,
+          "betaCI95": 0.24412
         },
         "TUR": {
-          "alpha": 0.00091,
-          "beta": -0.01474,
+          "alpha": 0.00094,
+          "beta": -0.0148,
           "homeGF": 1.28,
           "homeGA": 1.0,
           "awayGF": 1.0,
           "awayGA": 1.7,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.2565,
+          "betaCI95": 0.24613
         },
         "VLC": {
           "alpha": -0.14536,
-          "beta": -0.17697,
+          "beta": -0.17703,
           "homeGF": 1.16,
           "homeGA": 1.18,
           "awayGF": 0.79,
           "awayGA": 1.23,
-          "matches": 114
+          "matches": 114,
+          "alphaCI95": 0.26312,
+          "betaCI95": 0.25341
         },
         "VLD": {
-          "alpha": -0.46032,
-          "beta": 0.51306,
+          "alpha": -0.46027,
+          "beta": 0.51298,
           "homeGF": 0.58,
           "homeGA": 1.68,
           "awayGF": 0.79,
           "awayGA": 3.05,
-          "matches": 38
+          "matches": 38,
+          "alphaCI95": 0.41082,
+          "betaCI95": 0.28927
         }
       }
     },
     "rheinland": {
-      "schemaVersion": "3.15-bayes-big5",
+      "schemaVersion": "3.16-bayes-big5-ci",
       "leagueId": "rheinland",
       "leagueName": "Bundesliga (Rheinland)",
       "engine": "TimeDecayedBayesDixonColes",
@@ -888,8 +1040,8 @@
         "priorVar": 0.25
       },
       "global": {
-        "mu": 0.32248,
-        "homeAdvantage": 0.17087,
+        "mu": 0.32202,
+        "homeAdvantage": 0.17084,
         "rho": -0.06873,
         "leagueHomeAvg": 1.7386,
         "leagueAwayAvg": 1.4575
@@ -900,7 +1052,7 @@
         "bayesRPS": 0.20498,
         "rpsImprovementPct": 3.3,
         "baselineLogLoss": 1.02941,
-        "bayesLogLoss": 1.00417,
+        "bayesLogLoss": 1.00418,
         "logLossImprovementPct": 2.45,
         "baselineBrier": 0.61201,
         "bayesBrier": 0.59727,
@@ -911,198 +1063,240 @@
       },
       "teams": {
         "ALR": {
-          "alpha": -0.06554,
-          "beta": 0.10424,
+          "alpha": -0.06555,
+          "beta": 0.10469,
           "homeGF": 1.43,
           "homeGA": 1.71,
           "awayGF": 1.35,
           "awayGA": 1.8,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25431,
+          "betaCI95": 0.25578
         },
         "AUG": {
-          "alpha": -0.14788,
-          "beta": 0.01157,
+          "alpha": -0.14791,
+          "beta": 0.01203,
           "homeGF": 1.35,
           "homeGA": 1.45,
           "awayGF": 1.2,
           "awayGA": 1.92,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25818,
+          "betaCI95": 0.259
         },
         "BCH": {
-          "alpha": -0.30583,
-          "beta": 0.18767,
+          "alpha": -0.3061,
+          "beta": 0.1883,
           "homeGF": 1.24,
           "homeGA": 1.82,
           "awayGF": 0.97,
           "awayGA": 2.32,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.33052,
+          "betaCI95": 0.2941
         },
         "BDR": {
-          "alpha": 0.17553,
-          "beta": 0.06345,
+          "alpha": 0.17555,
+          "beta": 0.06392,
           "homeGF": 1.78,
           "homeGA": 1.73,
           "awayGF": 1.69,
           "awayGA": 1.92,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.24414,
+          "betaCI95": 0.25782
         },
         "BLK": {
-          "alpha": 0.00138,
-          "beta": 0.00246,
+          "alpha": 0.0014,
+          "beta": 0.00292,
           "homeGF": 1.82,
           "homeGA": 1.53,
           "awayGF": 1.02,
           "awayGA": 1.76,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25127,
+          "betaCI95": 0.25972
         },
         "DRM": {
-          "alpha": -0.44257,
-          "beta": 0.37295,
+          "alpha": -0.44193,
+          "beta": 0.37365,
           "homeGF": 0.88,
           "homeGA": 2.59,
           "awayGF": 0.88,
           "awayGA": 2.47,
-          "matches": 34
+          "matches": 34,
+          "alphaCI95": 0.49467,
+          "betaCI95": 0.37495
         },
         "ELB": {
-          "alpha": -0.17098,
-          "beta": -0.03481,
+          "alpha": -0.171,
+          "beta": -0.0344,
           "homeGF": 1.47,
           "homeGA": 1.29,
           "awayGF": 0.88,
           "awayGA": 1.88,
-          "matches": 34
+          "matches": 34,
+          "alphaCI95": 0.2929,
+          "betaCI95": 0.28674
         },
         "HDH": {
-          "alpha": -0.15973,
-          "beta": 0.15886,
+          "alpha": -0.15975,
+          "beta": 0.15931,
           "homeGF": 1.29,
           "homeGA": 1.88,
           "awayGF": 1.22,
           "awayGA": 1.86,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25895,
+          "betaCI95": 0.25379
         },
         "ISR": {
           "alpha": 0.76893,
-          "beta": -0.32846,
+          "beta": -0.32799,
           "homeGF": 3.41,
           "homeGA": 0.92,
           "awayGF": 2.76,
           "awayGA": 1.29,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.22571,
+          "betaCI95": 0.27736
         },
         "KIL": {
-          "alpha": 0.00057,
-          "beta": 0.31961,
+          "alpha": 0.0003,
+          "beta": 0.32009,
           "homeGF": 1.41,
           "homeGA": 2.41,
           "awayGF": 1.47,
           "awayGA": 2.29,
-          "matches": 34
+          "matches": 34,
+          "alphaCI95": 0.34159,
+          "betaCI95": 0.31248
         },
         "KLN": {
-          "alpha": -0.09297,
-          "beta": 0.11572,
+          "alpha": -0.09307,
+          "beta": 0.11618,
           "homeGF": 1.32,
           "homeGA": 1.71,
           "awayGF": 0.94,
           "awayGA": 1.91,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.2737,
+          "betaCI95": 0.26824
         },
         "MNE": {
-          "alpha": 0.18774,
-          "beta": 0.02922,
+          "alpha": 0.18776,
+          "beta": 0.02968,
           "homeGF": 1.94,
           "homeGA": 1.37,
           "awayGF": 1.59,
           "awayGA": 1.78,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.24382,
+          "betaCI95": 0.25907
         },
         "MNZ": {
           "alpha": -0.05992,
-          "beta": -0.12806,
+          "beta": -0.12758,
           "homeGF": 1.33,
           "homeGA": 1.2,
           "awayGF": 1.37,
           "awayGA": 1.69,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25324,
+          "betaCI95": 0.26479
         },
         "NRW": {
           "alpha": -0.03836,
-          "beta": -0.00693,
+          "beta": -0.00647,
           "homeGF": 1.57,
           "homeGA": 1.49,
           "awayGF": 1.43,
           "awayGA": 1.98,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25313,
+          "betaCI95": 0.25996
         },
         "RHR": {
-          "alpha": 0.3254,
-          "beta": -0.31438,
+          "alpha": 0.32539,
+          "beta": -0.3139,
           "homeGF": 2.37,
           "homeGA": 1.12,
           "awayGF": 1.73,
           "awayGA": 1.39,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.23798,
+          "betaCI95": 0.27404
         },
         "RHW": {
           "alpha": 0.3401,
-          "beta": -0.24386,
+          "beta": -0.2434,
           "homeGF": 2.37,
           "homeGA": 1.02,
           "awayGF": 2.12,
           "awayGA": 1.22,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.23774,
+          "betaCI95": 0.27091
         },
         "SPW": {
-          "alpha": -0.20061,
-          "beta": -3e-05,
+          "alpha": -0.20062,
+          "beta": 0.00044,
           "homeGF": 1.29,
           "homeGA": 1.55,
           "awayGF": 0.9,
           "awayGA": 1.73,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.26058,
+          "betaCI95": 0.25946
         },
         "STP": {
-          "alpha": -0.53742,
-          "beta": -0.0553,
+          "alpha": -0.53737,
+          "beta": -0.05485,
           "homeGF": 0.79,
           "homeGA": 1.47,
           "awayGF": 0.88,
           "awayGA": 1.5,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.28985,
+          "betaCI95": 0.26696
         },
         "SWB": {
-          "alpha": 0.33974,
-          "beta": -0.12103,
+          "alpha": 0.33973,
+          "beta": -0.12053,
           "homeGF": 2.25,
           "homeGA": 1.14,
           "awayGF": 1.92,
           "awayGA": 1.63,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.23794,
+          "betaCI95": 0.26514
         },
         "SXY": {
-          "alpha": 0.23378,
-          "beta": -0.15056,
+          "alpha": 0.23379,
+          "beta": -0.15007,
           "homeGF": 2.22,
           "homeGA": 1.08,
           "awayGF": 1.63,
           "awayGA": 1.55,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.24165,
+          "betaCI95": 0.26673
         },
         "WSR": {
-          "alpha": -0.15135,
-          "beta": 0.01316,
+          "alpha": -0.15138,
+          "beta": 0.01361,
           "homeGF": 1.35,
           "homeGA": 1.63,
           "awayGF": 1.37,
           "awayGA": 1.73,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25803,
+          "betaCI95": 0.25901
         }
       }
     },
     "gallia": {
-      "schemaVersion": "3.15-bayes-big5",
+      "schemaVersion": "3.16-bayes-big5-ci",
       "leagueId": "gallia",
       "leagueName": "Ligue 1 (Gallia Pro)",
       "engine": "TimeDecayedBayesDixonColes",
@@ -1118,9 +1312,9 @@
         "priorVar": 0.25
       },
       "global": {
-        "mu": 0.19672,
-        "homeAdvantage": 0.19007,
-        "rho": -0.05064,
+        "mu": 0.19596,
+        "homeAdvantage": 0.19016,
+        "rho": -0.0507,
         "leagueHomeAvg": 1.5458,
         "leagueAwayAvg": 1.2865
       },
@@ -1136,207 +1330,251 @@
         "bayesBrier": 0.59263,
         "brierImprovementPct": 1.67,
         "baselineECE": 0.02872,
-        "bayesECE": 0.01984,
-        "eceImprovementPct": 30.92
+        "bayesECE": 0.02017,
+        "eceImprovementPct": 29.77
       },
       "teams": {
         "ALS": {
           "alpha": 0.20564,
-          "beta": -0.04018,
+          "beta": -0.03938,
           "homeGF": 1.67,
           "homeGA": 1.22,
           "awayGF": 1.31,
           "awayGA": 1.55,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.24781,
+          "betaCI95": 0.2637
         },
         "ANJ": {
-          "alpha": -0.39052,
-          "beta": -0.01203,
+          "alpha": -0.39047,
+          "beta": -0.01126,
           "homeGF": 1.06,
           "homeGA": 1.56,
           "awayGF": 0.74,
           "awayGA": 1.41,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.28844,
+          "betaCI95": 0.26728
         },
         "ART": {
-          "alpha": 0.22885,
-          "beta": -0.26222,
+          "alpha": 0.22884,
+          "beta": -0.2614,
           "homeGF": 1.59,
           "homeGA": 1.04,
           "awayGF": 1.41,
           "awayGA": 1.14,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.24628,
+          "betaCI95": 0.27423
         },
         "AUV": {
-          "alpha": -0.40124,
-          "beta": 0.17828,
+          "alpha": -0.40108,
+          "beta": 0.17985,
           "homeGF": 0.82,
           "homeGA": 1.59,
           "awayGF": 0.71,
           "awayGA": 1.94,
-          "matches": 34
+          "matches": 34,
+          "alphaCI95": 0.50612,
+          "betaCI95": 0.41166
         },
         "AZR": {
-          "alpha": 0.01165,
-          "beta": 0.01183,
+          "alpha": 0.01159,
+          "beta": 0.01259,
           "homeGF": 1.53,
           "homeGA": 1.04,
           "awayGF": 1.27,
           "awayGA": 1.51,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25654,
+          "betaCI95": 0.26079
         },
         "BRT": {
-          "alpha": 0.23945,
-          "beta": 0.01349,
+          "alpha": 0.23941,
+          "beta": 0.01425,
           "homeGF": 1.75,
           "homeGA": 1.18,
           "awayGF": 1.45,
           "awayGA": 1.69,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.24661,
+          "betaCI95": 0.26115
         },
         "BRY": {
-          "alpha": -0.10601,
-          "beta": -0.09589,
+          "alpha": -0.10599,
+          "beta": -0.09511,
           "homeGF": 1.24,
           "homeGA": 1.0,
           "awayGF": 1.18,
           "awayGA": 1.79,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.27023,
+          "betaCI95": 0.27216
         },
         "CHP": {
-          "alpha": -0.26598,
-          "beta": -0.05394,
+          "alpha": -0.26643,
+          "beta": -0.05317,
           "homeGF": 1.06,
           "homeGA": 1.26,
           "awayGF": 1.15,
           "awayGA": 1.5,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.33757,
+          "betaCI95": 0.31815
         },
         "FIN": {
-          "alpha": 0.05024,
-          "beta": 0.07639,
+          "alpha": 0.05021,
+          "beta": 0.07718,
           "homeGF": 1.65,
           "homeGA": 1.14,
           "awayGF": 1.25,
           "awayGA": 1.76,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25482,
+          "betaCI95": 0.25808
         },
         "FLN": {
-          "alpha": 0.11097,
-          "beta": -0.32084,
+          "alpha": 0.11096,
+          "beta": -0.31998,
           "homeGF": 1.75,
           "homeGA": 0.96,
           "awayGF": 1.31,
           "awayGA": 1.14,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25112,
+          "betaCI95": 0.27689
         },
         "FOR": {
-          "alpha": -0.06783,
-          "beta": 0.41817,
+          "alpha": -0.06777,
+          "beta": 0.41918,
           "homeGF": 1.41,
           "homeGA": 1.94,
           "awayGF": 0.88,
           "awayGA": 2.59,
-          "matches": 34
+          "matches": 34,
+          "alphaCI95": 0.36219,
+          "betaCI95": 0.31203
         },
         "GAR": {
-          "alpha": 0.01681,
-          "beta": -0.08322,
+          "alpha": 0.01677,
+          "beta": -0.08243,
           "homeGF": 1.29,
           "homeGA": 1.39,
           "awayGF": 1.31,
           "awayGA": 1.25,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.25591,
+          "betaCI95": 0.26476
         },
         "LOI": {
-          "alpha": -0.33189,
-          "beta": 0.02213,
+          "alpha": -0.33183,
+          "beta": 0.02292,
           "homeGF": 1.06,
           "homeGA": 1.47,
           "awayGF": 0.86,
           "awayGA": 1.65,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.2749,
+          "betaCI95": 0.25951
         },
         "LRN": {
-          "alpha": -0.26654,
-          "beta": 0.35371,
+          "alpha": -0.26642,
+          "beta": 0.35457,
           "homeGF": 0.94,
           "homeGA": 1.74,
           "awayGF": 1.03,
           "awayGA": 2.21,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.29528,
+          "betaCI95": 0.25977
         },
         "LUT": {
-          "alpha": 0.5468,
-          "beta": -0.39648,
+          "alpha": 0.54689,
+          "beta": -0.39565,
           "homeGF": 2.51,
           "homeGA": 0.98,
           "awayGF": 2.33,
           "awayGA": 0.92,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.23487,
+          "betaCI95": 0.28309
         },
         "MNC": {
-          "alpha": 0.32651,
-          "beta": 0.00164,
+          "alpha": 0.32647,
+          "beta": 0.0024,
           "homeGF": 1.98,
           "homeGA": 1.04,
           "awayGF": 1.76,
           "awayGA": 1.65,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.24327,
+          "betaCI95": 0.26196
         },
         "MRH": {
           "alpha": 0.06797,
-          "beta": 0.04896,
+          "beta": 0.04978,
           "homeGF": 1.68,
           "homeGA": 1.62,
           "awayGF": 1.0,
           "awayGA": 1.82,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.27126,
+          "betaCI95": 0.27447
         },
         "NRM": {
-          "alpha": -0.22191,
-          "beta": 0.03069,
+          "alpha": -0.22185,
+          "beta": 0.03148,
           "homeGF": 1.04,
           "homeGA": 1.53,
           "awayGF": 1.04,
           "awayGA": 1.61,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.26852,
+          "betaCI95": 0.25963
         },
         "OCC": {
-          "alpha": -0.40148,
-          "beta": 0.30782,
+          "alpha": -0.40139,
+          "beta": 0.30866,
           "homeGF": 1.09,
           "homeGA": 1.88,
           "awayGF": 0.85,
           "awayGA": 1.85,
-          "matches": 68
+          "matches": 68,
+          "alphaCI95": 0.35413,
+          "betaCI95": 0.29152
         },
         "PHO": {
-          "alpha": 0.33528,
-          "beta": -0.05563,
+          "alpha": 0.33526,
+          "beta": -0.05479,
           "homeGF": 2.22,
           "homeGA": 1.1,
           "awayGF": 1.49,
           "awayGA": 1.51,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.2426,
+          "betaCI95": 0.26468
         },
         "RHO": {
-          "alpha": 0.23492,
-          "beta": -0.09511,
+          "alpha": 0.23491,
+          "beta": -0.09432,
           "homeGF": 1.8,
           "homeGA": 1.33,
           "awayGF": 1.47,
           "awayGA": 1.43,
-          "matches": 102
+          "matches": 102,
+          "alphaCI95": 0.2467,
+          "betaCI95": 0.26593
         },
         "SEN": {
-          "alpha": 0.07829,
-          "beta": -0.04477,
+          "alpha": 0.07831,
+          "beta": -0.04404,
           "homeGF": 1.65,
           "homeGA": 1.59,
           "awayGF": 1.12,
           "awayGA": 1.35,
-          "matches": 34
+          "matches": 34,
+          "alphaCI95": 0.28436,
+          "betaCI95": 0.29183
         }
       }
     }

@@ -1,0 +1,15 @@
+.git
+.github
+__pycache__
+*.pyc
+.pytest_cache
+*.log
+assets/icons
+index.html
+manifest.webmanifest
+sw.js
+favicon.ico
+favicon.svg
+README.md
+DATA_PROVENANCE.md
+tests

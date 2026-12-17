@@ -1,7 +1,9 @@
 {
-  "schemaVersion": "3.13-xt-markov",
+  "schemaVersion": "3.16-xt-markov-coupled",
   "engine": "SpatialMarkovExpectedThreat",
-  "reference": "Singh (2018) 12x8 Absorbing Markov Value Iteration",
+  "calibrationMode": "cleanroom_parametric_prior",
+  "eventsFitted": 0,
+  "reference": "Singh (2018) 12x8 Absorbing Markov Value Iteration + Tactical DC Coupling",
   "dimensions": {
     "nx": 12,
     "ny": 8,
@@ -69,6 +71,7 @@
     "minXT": 0.0037,
     "maxXT": 0.39189,
     "meanXT": 0.02729,
+    "finalThirdXT": 0.06295,
     "ownBuildUpXT": 0.00408,
     "zone14XT": 0.0376,
     "halfSpaceXT": 0.04097,
@@ -95,6 +98,40 @@
       "zone14XT": 0.03622,
       "flankDeliveryXT": 0.04788,
       "maxXT": 0.39111
+    }
+  },
+  "tacticalCoupling": {
+    "balanced": {
+      "spatialThreatIndex": 1.0,
+      "deltaFinalThirdPct": 0.0,
+      "deltaZone14Pct": 0.0,
+      "deltaFlankPct": 0.0,
+      "attackLambdaMult": 1.0,
+      "defenseExposureMult": 1.0
+    },
+    "highPress": {
+      "spatialThreatIndex": 1.1743,
+      "deltaFinalThirdPct": 12.56,
+      "deltaZone14Pct": 21.2,
+      "deltaFlankPct": 16.22,
+      "attackLambdaMult": 1.2875,
+      "defenseExposureMult": 1.183
+    },
+    "catenaccio": {
+      "spatialThreatIndex": 1.3503,
+      "deltaFinalThirdPct": 10.03,
+      "deltaZone14Pct": 14.34,
+      "deltaFlankPct": 7.92,
+      "attackLambdaMult": 0.8781,
+      "defenseExposureMult": 0.6227
+    },
+    "wingOverload": {
+      "spatialThreatIndex": 1.1142,
+      "deltaFinalThirdPct": 3.3,
+      "deltaZone14Pct": -3.67,
+      "deltaFlankPct": 15.79,
+      "attackLambdaMult": 1.2113,
+      "defenseExposureMult": 1.1184
     }
   },
   "grid": [
