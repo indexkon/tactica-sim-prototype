@@ -3,7 +3,21 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+ <meta name="theme-color" content="#F6FAFD" id="meta-theme-color" />
+ <meta name="application-name" content="TACTICA.SIM" />
+ <meta name="mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-title" content="TACTICA.SIM" />
+ <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-status-bar" />
+ <meta name="format-detection" content="telephone=no" />
  <title>TACTICA.SIM S.r.l. — Pan-European Big-5 Bayes Dixon-Coles & 12×8 Spatial xT Engine (v3.15 MIMIT)</title>
+ <!-- Brand Icons & Native Home Screen App Manifest -->
+ <link rel="manifest" href="manifest.webmanifest" />
+ <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+ <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png" />
+ <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png" />
+ <link rel="shortcut icon" href="favicon.ico" />
+ <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
  <!-- Load Tailwind CSS -->
  <script src="https://cdn.tailwindcss.com"></script>
  <!-- Load Inter & JetBrains Mono Fonts -->
@@ -193,9 +207,18 @@
  height: 100dvh;
  overscroll-behavior: none;
  }
+ button, a {
+ touch-action: manipulation;
+ }
  .app-viewport {
  height: 100vh;
  height: 100dvh;
+ }
+ @media (max-width: 767px) {
+ html, body {
+ background-color: rgb(var(--c-appbg));
+ background-image: none;
+ }
  }
  @media (min-width: 768px) {
  .app-viewport {
@@ -203,11 +226,65 @@
  max-height: calc(100dvh - 2rem);
  }
  }
+ /* Native Home-Screen Standalone / Fullscreen Mode: Always full-screen product UI */
+ @media (display-mode: standalone), (display-mode: fullscreen) {
+ html, body {
+ background-color: rgb(var(--c-appbg)) !important;
+ background-image: none !important;
+ padding: 0 !important;
+ }
+ #app-shell {
+ width: 100% !important;
+ max-width: 100% !important;
+ height: 100vh !important;
+ height: 100dvh !important;
+ max-height: none !important;
+ border: 0 !important;
+ border-radius: 0 !important;
+ box-shadow: none !important;
+ }
+ #desktop-speaker-notch {
+ display: none !important;
+ }
+ header.safe-top {
+ padding-top: max(0.625rem, env(safe-area-inset-top)) !important;
+ }
+ nav.safe-bottom-nav {
+ padding-bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+ }
+ }
+ html.pwa-standalone,
+ html.pwa-standalone body {
+ background-color: rgb(var(--c-appbg)) !important;
+ background-image: none !important;
+ padding: 0 !important;
+ }
+ html.pwa-standalone #app-shell {
+ width: 100% !important;
+ max-width: 100% !important;
+ height: 100vh !important;
+ height: 100dvh !important;
+ max-height: none !important;
+ border: 0 !important;
+ border-radius: 0 !important;
+ box-shadow: none !important;
+ }
+ html.pwa-standalone #desktop-speaker-notch {
+ display: none !important;
+ }
+ html.pwa-standalone header.safe-top {
+ padding-top: max(0.625rem, env(safe-area-inset-top)) !important;
+ }
+ html.pwa-standalone nav.safe-bottom-nav {
+ padding-bottom: max(0.5rem, env(safe-area-inset-bottom)) !important;
+ }
  .safe-top {
  padding-top: max(0.625rem, env(safe-area-inset-top));
  }
  .safe-bottom-nav {
  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+ -webkit-user-select: none;
+ user-select: none;
  }
  .safe-bottom-pad {
  padding-bottom: max(1rem, env(safe-area-inset-bottom));
@@ -262,7 +339,7 @@
  <div id="app-shell" class="app-viewport relative w-full md:max-w-[430px] bg-appbg md:rounded-[40px] md:border-[6px] flex flex-col overflow-hidden">
 
  <!-- Subtle Desktop Top Speaker Notch -->
- <div class="hidden md:flex justify-center pt-2 pb-0.5 bg-appbg z-30 shrink-0">
+ <div id="desktop-speaker-notch" class="hidden md:flex justify-center pt-2 pb-0.5 bg-appbg z-30 shrink-0">
  <div class="w-24 h-1.5 rounded-full bg-borderdim"></div>
  </div>
 
@@ -270,20 +347,37 @@
  <!-- 1. STICKY TOP HEADER (Brand, MIMIT Specs, EN/CN, Live HUD Resources) -->
  <!-- =================================================================== -->
  <header class="relative z-30 bg-appbg/95 backdrop-blur-md border-b border-borderdim/70 px-4 safe-top md:pt-2.5 pb-2.5 shrink-0">
- <!-- Top Row: Clean Brand | MIMIT + Language -->
+ <!-- Top Row: Clean Brand | Install + MIMIT + Language -->
  <div class="flex items-center justify-between gap-2">
  <div class="flex items-center gap-2 min-w-0">
- <div class="w-7 h-7 rounded-lg brand-gradient flex items-center justify-center shadow-sm shrink-0">
- <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
- <rect x="2" y="4" width="20" height="16" rx="2.5" />
- <line x1="12" y1="4" x2="12" y2="20" />
- <circle cx="12" cy="12" r="3" />
+ <div class="w-7 h-7 rounded-[9px] brand-gradient flex items-center justify-center shadow-sm shrink-0 overflow-hidden" aria-hidden="true">
+ <svg class="w-5 h-5" viewBox="0 0 512 512" fill="none">
+ <defs>
+ <mask id="hdrStemCut">
+ <rect width="512" height="512" fill="white" />
+ <rect x="184" y="176" width="88" height="214" fill="black" />
+ </mask>
+ </defs>
+ <circle cx="256" cy="258" r="176" stroke="currentColor" stroke-opacity="0.22" stroke-width="10" />
+ <path mask="url(#hdrStemCut)" d="M 122 374 C 154 246 238 176 346 146" stroke="currentColor" stroke-opacity="0.58" stroke-width="32" stroke-linecap="round" />
+ <path d="M 116 116 H 314 C 324 116 330 124 328 134 L 318 164 C 316 172 309 176 300 176 H 254 V 384 C 254 394 246 400 236 400 H 208 C 198 400 190 394 190 384 V 176 H 116 C 106 176 100 168 100 158 V 134 C 100 124 106 116 116 116 Z" fill="currentColor" />
+ <circle cx="378" cy="146" r="32" fill="currentColor" />
  </svg>
  </div>
  <span class="font-extrabold tracking-tight text-base text-white truncate">TACTICA<span class="text-gold">.SIM</span></span>
  </div>
 
  <div class="flex items-center gap-1.5 shrink-0">
+ <!-- Native Add-to-Home-Screen / Fullscreen App Trigger (Auto-hidden in standalone mode) -->
+ <button id="btn-pwa-install" onclick="handlePwaInstallTrigger()" title="Aggiungi a Home" aria-label="Add to Home Screen" class="px-2 py-1 rounded-lg bg-golddim hover:bg-gold/20 text-gold text-[11px] font-semibold flex items-center gap-1 transition active:scale-95">
+ <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="5" y="2" width="14" height="20" rx="2.5" />
+ <path d="M12 8v6" />
+ <path d="M9.5 11.5L12 14l2.5-2.5" />
+ </svg>
+ <span id="btn-pwa-install-label" class="hidden sm:inline font-mono text-[10.5px]">App</span>
+ </button>
+
  <!-- MIMIT Compliance Modal Trigger -->
  <button onclick="openModal('modal-mimit-specs')" class="px-2.5 py-1 rounded-lg bg-card/80 hover:bg-cardhover text-[11px] font-mono font-semibold text-cyanai flex items-center gap-1 transition active:scale-95">
  <span>ⓘ</span>
@@ -804,6 +898,20 @@
  </div>
  </div>
 
+ <!-- 4B. Native Home-Screen Fullscreen App Card -->
+ <div id="card-pwa-install" class="bg-card border border-borderdim/70 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+ <div class="flex items-center gap-3 min-w-0">
+ <img src="assets/icons/apple-touch-icon.png" alt="TACTICA.SIM App Icon" class="w-11 h-11 rounded-[12px] shadow-sm shrink-0" />
+ <div class="min-w-0">
+ <h3 id="pwa-card-title" class="text-xs sm:text-sm font-bold text-white truncate">App Schermata Home</h3>
+ <p id="pwa-card-desc" class="text-[11px] text-slate-400 leading-snug mt-0.5">Aggiungi alla schermata Home per l'avvio nativo a schermo intero.</p>
+ </div>
+ </div>
+ <button id="btn-pwa-card-action" onclick="handlePwaInstallTrigger()" class="px-3 py-1.5 rounded-xl btn-primary-gradient font-bold text-xs shadow-sm transition active:scale-95 shrink-0">
+ Installa
+ </button>
+ </div>
+
  <!-- 5. Reset Demo Footer -->
  <div class="pt-3 pb-1 text-center border-t border-borderdim/40">
  <button id="btn-reset-demo" onclick="resetDemoState()" class="px-3 py-1.5 rounded-xl text-[11px] font-mono text-slate-500 hover:text-coralai hover:bg-coralai/10 transition active:scale-95">
@@ -874,6 +982,38 @@
  <div id="toast-banner" class="hidden absolute top-20 inset-x-4 z-50 bg-card border border-gold/50 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl shadow-xl flex items-center justify-between gap-2 animate-fade-in">
  <span id="toast-message">Action completed</span>
  <span class="w-2 h-2 rounded-full bg-gold shrink-0"></span>
+ </div>
+
+ <!-- =================================================================== -->
+ <!-- MODAL 0: NATIVE ADD TO HOME SCREEN (iOS Safari / Android Fullscreen) -->
+ <!-- =================================================================== -->
+ <div id="modal-pwa-install" onclick="if(event.target === this) closeModal('modal-pwa-install')" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3 safe-bottom-pad">
+ <div class="w-full max-h-[86%] bg-card border border-gold/40 rounded-3xl p-4 overflow-y-auto overscroll-y-contain custom-scroll animate-slide-up shadow-2xl space-y-3.5">
+ <div class="w-10 h-1 rounded-full bg-slate-600/80 mx-auto sm:hidden"></div>
+ <div class="flex items-center justify-between gap-3 pb-2.5 border-b border-borderdim">
+ <div class="flex items-center gap-3 min-w-0">
+ <img src="assets/icons/apple-touch-icon.png" alt="TACTICA.SIM Icon" class="w-12 h-12 rounded-[14px] shadow-md shrink-0" />
+ <div class="min-w-0">
+ <span id="pwa-modal-eyebrow" class="text-[10px] font-mono uppercase tracking-wider text-gold">Native Fullscreen App</span>
+ <h3 id="pwa-modal-title" class="text-sm font-extrabold text-white truncate mt-0.5">Aggiungi TACTICA.SIM alla Home</h3>
+ </div>
+ </div>
+ <button onclick="closeModal('modal-pwa-install')" class="w-8 h-8 rounded-full bg-appbg border border-borderdim flex items-center justify-center text-slate-400 hover:text-white shrink-0">✕</button>
+ </div>
+
+ <div id="pwa-modal-body" class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+ <!-- Populated dynamically in IT / EN / ZH based on iOS / Android / Desktop -->
+ </div>
+
+ <div class="flex items-center gap-2 pt-1">
+ <button id="pwa-modal-native-btn" onclick="triggerDeferredPwaPrompt()" class="hidden flex-1 py-2.5 rounded-xl btn-primary-gradient font-extrabold text-xs shadow-sm transition active:scale-95">
+ Installa Ora
+ </button>
+ <button id="pwa-modal-close" onclick="closeModal('modal-pwa-install')" class="flex-1 py-2.5 rounded-xl bg-appbg border border-borderdim text-slate-200 font-bold text-xs transition active:scale-95">
+ Chiudi
+ </button>
+ </div>
+ </div>
  </div>
 
  <!-- =================================================================== -->
@@ -2666,6 +2806,13 @@
 
  const STORAGE_KEY = 'tactica_sim_state_v315_mimit';
 
+ const THEME_BAR_COLORS = {
+ calcio: '#F6FAFD',
+ albion: '#FCF8FA',
+ iberia: '#FDFAF4',
+ rheinland: '#0B0F17'
+ };
+
  function applyAppTheme(themeId) {
  const theme = APP_THEMES.find(th => th.id === themeId) || APP_THEMES[0];
  const root = document.documentElement;
@@ -2676,6 +2823,14 @@
  } else {
  root.classList.remove('dark');
  root.classList.add('theme-light');
+ }
+ const themeColorMeta = document.getElementById('meta-theme-color');
+ if (themeColorMeta) {
+ themeColorMeta.setAttribute('content', THEME_BAR_COLORS[theme.id] || '#F6FAFD');
+ }
+ const appleBarMeta = document.getElementById('meta-apple-status-bar');
+ if (appleBarMeta) {
+ appleBarMeta.setAttribute('content', theme.isDark ? 'black-translucent' : 'default');
  }
  }
 
@@ -3322,6 +3477,7 @@
  }
 
  document.getElementById('academy-notif-dot').classList.toggle('hidden', state.checkedInToday);
+ if (typeof renderPwaInstallUi === 'function') renderPwaInstallUi();
  }
 
  function renderAll() {
@@ -6482,6 +6638,214 @@ Diagnosi Tattica: ${note}`
  ctx.strokeStyle = '#0F172A';
  ctx.stroke();
  }
+
+ // -----------------------------------------------------------------------
+ // 15B. NATIVE HOME-SCREEN INSTALLATION & FULLSCREEN STANDALONE SUPPORT
+ // -----------------------------------------------------------------------
+ let deferredPwaPrompt = null;
+
+ function isStandalonePwa() {
+ try {
+ return Boolean(
+ window.navigator.standalone === true ||
+ (window.matchMedia && (
+ window.matchMedia('(display-mode: standalone)').matches ||
+ window.matchMedia('(display-mode: fullscreen)').matches
+ ))
+ );
+ } catch (e) {
+ return false;
+ }
+ }
+
+ function isIosDevice() {
+ const ua = navigator.userAgent || '';
+ return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+ }
+
+ function syncStandaloneMode() {
+ const standalone = isStandalonePwa();
+ document.documentElement.classList.toggle('pwa-standalone', standalone);
+ renderPwaInstallUi();
+ }
+
+ function renderPwaInstallUi() {
+ const standalone = isStandalonePwa();
+ const hdrBtn = document.getElementById('btn-pwa-install');
+ const hdrLbl = document.getElementById('btn-pwa-install-label');
+ if (hdrBtn) {
+ hdrBtn.classList.toggle('hidden', standalone);
+ const tip = tr('Add to Home Screen (Full-Screen App)', '添加到手机桌面（全屏应用）', 'Aggiungi alla schermata Home (Schermo intero)');
+ hdrBtn.title = tip;
+ hdrBtn.setAttribute('aria-label', tip);
+ }
+ if (hdrLbl) {
+ hdrLbl.textContent = tr('Install', '安装', 'App');
+ }
+
+ const card = document.getElementById('card-pwa-install');
+ const cardTitle = document.getElementById('pwa-card-title');
+ const cardDesc = document.getElementById('pwa-card-desc');
+ const cardBtn = document.getElementById('btn-pwa-card-action');
+ if (card && cardTitle && cardDesc && cardBtn) {
+ cardTitle.textContent = tr('Home Screen Full-Screen App', '添加到手机桌面（全屏模式）', 'App Schermata Home');
+ if (standalone) {
+ cardDesc.textContent = tr(
+ 'Running in native full-screen standalone mode.',
+ '当前已处于原生桌面全屏模式运行。',
+ 'In esecuzione in modalità nativa a schermo intero.'
+ );
+ cardBtn.textContent = tr('Active ✓', '已全屏 ✓', 'Attiva ✓');
+ cardBtn.className = 'px-3 py-1.5 rounded-xl bg-emeraldai/15 border border-emeraldai/40 text-emeraldai font-mono font-bold text-[11px] shrink-0';
+ cardBtn.disabled = true;
+ } else {
+ cardDesc.textContent = tr(
+ 'Add TACTICA.SIM to your phone home screen for native full-screen launch.',
+ '将 TACTICA.SIM 原生添加到手机桌面，点击图标默认全屏直达产品界面。',
+ 'Aggiungi TACTICA.SIM alla schermata Home per l’avvio nativo a schermo intero.'
+ );
+ cardBtn.textContent = deferredPwaPrompt
+ ? tr('Install', '立即安装', 'Installa')
+ : tr('Add to Home', '添加到桌面', 'Aggiungi');
+ cardBtn.className = 'px-3 py-1.5 rounded-xl btn-primary-gradient font-bold text-xs shadow-sm transition active:scale-95 shrink-0';
+ cardBtn.disabled = false;
+ }
+ }
+
+ const modal = document.getElementById('modal-pwa-install');
+ if (modal && !modal.classList.contains('hidden')) {
+ renderPwaInstallModalBody();
+ }
+ }
+
+ function renderPwaInstallModalBody() {
+ const eyebrow = document.getElementById('pwa-modal-eyebrow');
+ const title = document.getElementById('pwa-modal-title');
+ const body = document.getElementById('pwa-modal-body');
+ const nativeBtn = document.getElementById('pwa-modal-native-btn');
+ const closeBtn = document.getElementById('pwa-modal-close');
+ if (!body) return;
+
+ const ios = isIosDevice();
+ if (eyebrow) {
+ eyebrow.textContent = tr('Native Full-Screen App', '原生桌面全屏应用', 'App Nativa Schermo Intero');
+ }
+ if (title) {
+ title.textContent = tr('Add TACTICA.SIM to Home Screen', '添加 TACTICA.SIM 到手机桌面', 'Aggiungi TACTICA.SIM alla Home');
+ }
+ if (closeBtn) {
+ closeBtn.textContent = tr('Got it', '知道了', 'Chiudi');
+ }
+ if (nativeBtn) {
+ nativeBtn.classList.toggle('hidden', !deferredPwaPrompt);
+ nativeBtn.textContent = tr('Install App Now', '立即原生安装', 'Installa Ora');
+ }
+
+ if (ios) {
+ body.innerHTML = `
+ <div class="bg-appbg/80 border border-borderdim/70 rounded-2xl p-3 space-y-2.5">
+ <div class="flex items-start gap-2.5">
+ <span class="w-5 h-5 rounded-full bg-gold/15 text-gold font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+ <div>
+ <div class="font-bold text-white">${tr('Tap the Share button in Safari', '点击 Safari 底部「分享」按钮', 'Tocca il pulsante Condividi in Safari')}</div>
+ <div class="text-[11px] text-slate-400 mt-0.5">${tr('Look for the square-with-up-arrow icon in the bottom toolbar.', '在浏览器底部工具栏找到方框带向上箭头的分享图标。', 'Trova l’icona del quadrato con freccia verso l’alto nella barra inferiore.')}</div>
+ </div>
+ </div>
+ <div class="flex items-start gap-2.5">
+ <span class="w-5 h-5 rounded-full bg-gold/15 text-gold font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+ <div>
+ <div class="font-bold text-white">${tr('Select "Add to Home Screen"', '选择「添加到主屏幕」', 'Seleziona "Aggiungi alla schermata Home"')}</div>
+ <div class="text-[11px] text-slate-400 mt-0.5">${tr('Tap "Add" — TACTICA.SIM will launch full-screen with its native icon and no browser bars.', '点击右上角「添加」后，从桌面图标启动即默认全屏展示产品界面，无浏览器地址栏。', 'Tocca "Aggiungi": TACTICA.SIM si aprirà a schermo intero senza barra del browser.')}</div>
+ </div>
+ </div>
+ </div>
+ `;
+ } else {
+ body.innerHTML = `
+ <div class="bg-appbg/80 border border-borderdim/70 rounded-2xl p-3 space-y-2.5">
+ <div class="flex items-start gap-2.5">
+ <span class="w-5 h-5 rounded-full bg-gold/15 text-gold font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">1</span>
+ <div>
+ <div class="font-bold text-white">${tr('Open the browser menu (⋮)', '点击浏览器右上角菜单（⋮）', 'Apri il menu del browser (⋮)')}</div>
+ <div class="text-[11px] text-slate-400 mt-0.5">${tr('In Chrome, Edge, or Samsung Internet on your phone.', '适用于手机端 Chrome、Edge 或系统自带浏览器。', 'Su Chrome, Edge o Samsung Internet dal tuo smartphone.')}</div>
+ </div>
+ </div>
+ <div class="flex items-start gap-2.5">
+ <span class="w-5 h-5 rounded-full bg-gold/15 text-gold font-mono text-[11px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">2</span>
+ <div>
+ <div class="font-bold text-white">${tr('Tap "Install app" or "Add to Home screen"', '选择「安装应用」或「添加到主屏幕」', 'Tocca "Installa app" o "Aggiungi a schermata Home"')}</div>
+ <div class="text-[11px] text-slate-400 mt-0.5">${tr('Opens as a full-screen standalone app directly from your phone home screen.', '添加后将生成桌面原生图标，点击即全屏呈现完整产品界面。', 'Si avvia come app nativa a schermo intero direttamente dalla Home.')}</div>
+ </div>
+ </div>
+ </div>
+ `;
+ }
+ }
+
+ async function triggerDeferredPwaPrompt() {
+ if (!deferredPwaPrompt) {
+ renderPwaInstallModalBody();
+ openModal('modal-pwa-install');
+ return;
+ }
+ const promptEvent = deferredPwaPrompt;
+ deferredPwaPrompt = null;
+ try {
+ await promptEvent.prompt();
+ const choice = await promptEvent.userChoice;
+ if (choice && choice.outcome === 'accepted') {
+ closeModal('modal-pwa-install');
+ showToast(tr('Installing TACTICA.SIM to Home Screen…', '正在将 TACTICA.SIM 添加到手机桌面…', 'Installazione di TACTICA.SIM sulla Home…'));
+ }
+ } catch (e) {}
+ renderPwaInstallUi();
+ }
+
+ function handlePwaInstallTrigger() {
+ if (isStandalonePwa()) {
+ showToast(tr('Already running in full-screen app mode ✓', '当前已处于全屏桌面应用模式 ✓', 'Già attiva in modalità app a schermo intero ✓'));
+ return;
+ }
+ if (deferredPwaPrompt) {
+ triggerDeferredPwaPrompt();
+ return;
+ }
+ renderPwaInstallModalBody();
+ openModal('modal-pwa-install');
+ }
+
+ (function initPwaSupport() {
+ syncStandaloneMode();
+ try {
+ const standaloneMq = window.matchMedia && window.matchMedia('(display-mode: standalone)');
+ if (standaloneMq) {
+ if (typeof standaloneMq.addEventListener === 'function') {
+ standaloneMq.addEventListener('change', syncStandaloneMode);
+ } else if (typeof standaloneMq.addListener === 'function') {
+ standaloneMq.addListener(syncStandaloneMode);
+ }
+ }
+ } catch (e) {}
+
+ window.addEventListener('beforeinstallprompt', (e) => {
+ e.preventDefault();
+ deferredPwaPrompt = e;
+ renderPwaInstallUi();
+ });
+
+ window.addEventListener('appinstalled', () => {
+ deferredPwaPrompt = null;
+ closeModal('modal-pwa-install');
+ renderPwaInstallUi();
+ showToast(tr('TACTICA.SIM added to Home Screen ✓', 'TACTICA.SIM 已成功添加到手机桌面 ✓', 'TACTICA.SIM aggiunta alla schermata Home ✓'));
+ });
+
+ if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+ window.addEventListener('load', () => {
+ navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+ });
+ }
+ })();
 
  // -----------------------------------------------------------------------
  // 16. INITIALIZE APP ON WINDOW LOAD
